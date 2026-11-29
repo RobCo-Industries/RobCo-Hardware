@@ -6,8 +6,12 @@
 # from), connects (what the pin reaches on this board), status.
 # tools/check_pins.py reads this file. Keep to this simple YAML shape.
 #
-# No source is ignored. Every GPIO that BOARD_SUPPORT.md lists has its
-# software use here, so the board runs with an unedited configuration:
+# ignore_sources skips the Pip-Boy controls table only. That table puts four
+# encoders and a push on the nine pins of the input example, and the rest on
+# an I2C expander. This board still carries the keys and the dial of the input
+# example, and a board has one of the two wirings. The entry goes when the
+# controls arrive on this board. Every other GPIO that BOARD_SUPPORT.md lists
+# has its software use here, so the board runs with an unedited configuration:
 # - Pins: I2C on GPIO 2 and 3, PL011 on GPIO 14 and 15, SPI0 on GPIO 7 to 11.
 # - Audio channel 1 on GPIO 18, the Zero's PWM pin.
 # - Input example: six buttons and the dial with its push.
@@ -18,12 +22,14 @@
 # Without that line the pull-up R20 keeps the backlight on.
 # The holotape slot, an SD card, sits on SPI0 with CS on CE1, GPIO 7. GPIO 12
 # and 13 read its card detect and write protect switches. GPIO 20 enables its
-# bus buffer, HOLO_BUS, and GPIO 21 switches its supply, HOLO_PWR. No software
-# table names those four uses, so the check does not cover them. After the
-# slot the board has no free GPIO.
+# bus buffer, HOLO_BUS, and GPIO 21 switches its supply, HOLO_PWR. The holotape
+# slot row of the Pins table names those four uses, so the check covers them.
+# GPIO 7 keeps its SPI0 name, which the check accepts as well as the slot's.
+# After the slot the board has no free GPIO.
 board: pipboy-hat
 connector: J1
 header: pi40
+ignore_sources: [Pip-Boy controls]
 pins:
   - pin: 1
     name: 3V3
@@ -277,16 +283,16 @@ pins:
     name: GPIO12
     function: GPIO 12
     net: HOLO_CD
-    use: holotape card detect
-    source: this board; avoided by the input example, BOARD_SUPPORT.md Pins
+    use: card detect
+    source: BOARD_SUPPORT.md Pins, holotape slot row
     connects: Holotape slot J7 CP, R58 pull-up. Input only, never PWM
     status: used
   - pin: 33
     name: GPIO13
     function: GPIO 13
     net: HOLO_WP
-    use: holotape write protect
-    source: this board; avoided by the input example, BOARD_SUPPORT.md Pins
+    use: write protect
+    source: BOARD_SUPPORT.md Pins, holotape slot row
     connects: Holotape slot J7 WP, R59 pull-up. Input only, never PWM
     status: used
   - pin: 34
@@ -325,8 +331,8 @@ pins:
     name: GPIO20
     function: GPIO 20
     net: HOLO_BUS
-    use: holotape bus enable
-    source: this board; avoided by the input example, BOARD_SUPPORT.md Pins
+    use: HOLO_BUS
+    source: BOARD_SUPPORT.md Pins, holotape slot row
     connects: Holotape buffer U4 enables 1OE, 2OE, 3OE; R63 pull-down
     status: used
   - pin: 39
@@ -341,7 +347,7 @@ pins:
     name: GPIO21
     function: GPIO 21
     net: HOLO_PWR
-    use: holotape power
-    source: this board; avoided by the input example, BOARD_SUPPORT.md Pins
+    use: HOLO_PWR
+    source: BOARD_SUPPORT.md Pins, holotape slot row
     connects: Holotape supply switch: R65 to the Q5 base; R64 pull-down
     status: used

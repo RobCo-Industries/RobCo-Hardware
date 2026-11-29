@@ -1,9 +1,15 @@
 # Header map of toy 2. One entry per pin of J1.
 # Fields: pin number, Pi-side name, net in the schematic, software use, source.
 # tools/check_pins.py reads this file. Keep to this simple YAML shape.
+#
+# expander_pins lists the eight port lines of the expander U1. The check
+# compares them with the netlist and the address straps with 0x20.
+# ignore_sources skips the Pip-Boy controls table. Toy 2 is a test bed, and
+# its expander drives lamps, not controls.
 board: toy2
 connector: J1
 header: generic
+ignore_sources: [Pip-Boy controls]
 pins:
   - pin: 1
     name: 3V3
@@ -25,3 +31,38 @@ pins:
     net: I2C_SCL
     use: I2C SCL
     source: BOARD_SUPPORT.md Pins
+expander: U1
+expander_address: 0x20
+expander_pins:
+  - bit: 0
+    net: X0.0
+    use: toy output 0
+    source: toy test circuit
+  - bit: 1
+    net: X0.1
+    use: toy output 1
+    source: toy test circuit
+  - bit: 2
+    net: X0.2
+    use: toy output 2
+    source: toy test circuit
+  - bit: 3
+    net: X0.3
+    use: toy output 3
+    source: toy test circuit
+  - bit: 4
+    net: X0.4
+    use: toy output 4
+    source: toy test circuit
+  - bit: 5
+    net: X0.5
+    use: toy output 5
+    source: toy test circuit
+  - bit: 6
+    net: X0.6
+    use: toy output 6
+    source: toy test circuit
+  - bit: 7
+    net: X0.7
+    use: toy output 7
+    source: toy test circuit
