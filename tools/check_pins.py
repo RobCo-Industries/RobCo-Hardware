@@ -481,6 +481,10 @@ def _leaf(net: str) -> str:
     return net.rsplit("/", 1)[-1]
 
 
+# Base I2C address of each known expander, by part name prefix. The A parts come first.
+EXPANDER_BASES = (("PCA9554A", 0x38), ("TCA9554A", 0x38), ("PCA9554", 0x20), ("TCA9554", 0x20))
+
+
 def _check_expander_netlist(pm: PinMap, nl: netlist_mod.Netlist) -> List[Problem]:
     ref = pm.expander
     if ref not in nl.components:
@@ -507,9 +511,15 @@ def _check_expander_netlist(pm: PinMap, nl: netlist_mod.Netlist) -> List[Problem
         elif net != "GND":
             problems.append(Problem(WRONG_ADDRESS, f"{ref} pin {pin} (A{n}): on net '{net}', not on GND or +3V3"))
             return problems
+    comp = nl.components[ref]
+    names = [comp.value, comp.part.rsplit(":", 1)[-1]]
+    base = next((b for n in names for prefix, b in EXPANDER_BASES if n.upper().startswith(prefix)), None)
+    if base is None:
+        problems.append(Problem(WRONG_ADDRESS, f"{ref}: part '{comp.value or comp.part}' has no known I2C address"))
+        return problems
     address = pm.expander_address or 0
-    if straps != address & 7:
-        problems.append(Problem(WRONG_ADDRESS, f"{ref}: address pins give 0x{(address & ~7) | straps:02X}, "
+    if base | straps != address:
+        problems.append(Problem(WRONG_ADDRESS, f"{ref}: address pins give 0x{base | straps:02X}, "
                                                f"pins.yaml says 0x{address:02X}"))
     return problems
 

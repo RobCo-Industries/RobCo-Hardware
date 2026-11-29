@@ -514,7 +514,23 @@ def test_expander_address_follows_the_straps(tmp_path):
     code, problems = run_net(tmp_path, text, exp_netlist(straps=("GND", "/X", "GND")))
     assert code == cp.WRONG_ADDRESS
     assert [p.text for p in problems] == ["U6 pin 2 (A1): on net 'X', not on GND or +3V3"]
-    assert run_net(tmp_path, text.replace("0x20", "0x38"), exp_netlist()) == (cp.OK, [])
+    code, problems = run_net(tmp_path, text.replace("0x20", "0x38"), exp_netlist())
+    assert (code, [p.text for p in problems]) == (cp.WRONG_ADDRESS, ["U6: address pins give 0x20, pins.yaml says 0x38"])
+
+
+def test_expander_address_follows_the_part(tmp_path):
+    text = expander_yaml(toy_yaml())
+    a_part = exp_netlist().replace('(value "PCA9554")', '(value "TCA9554A")')
+    assert run_net(tmp_path, text.replace("0x20", "0x38"), a_part) == (cp.OK, [])
+    code, problems = run_net(tmp_path, text, a_part)
+    assert (code, [p.text for p in problems]) == (cp.WRONG_ADDRESS, ["U6: address pins give 0x38, pins.yaml says 0x20"])
+
+
+def test_expander_of_an_unknown_part_fails(tmp_path):
+    text = expander_yaml(toy_yaml())
+    other = exp_netlist().replace('(value "PCA9554")', '(value "MCP23008")')
+    code, problems = run_net(tmp_path, text, other)
+    assert (code, [p.text for p in problems]) == (cp.WRONG_ADDRESS, ["U6: part 'MCP23008' has no known I2C address"])
 
 
 def test_two_lines_on_one_net_fail(tmp_path):
