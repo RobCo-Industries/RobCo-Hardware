@@ -64,9 +64,9 @@ def _net(p: dict) -> str:
 def expander_table(pins_text: str) -> Optional[str]:
     """Return the Markdown table of the expander bits, or None for a map without an expander."""
     data = parse_pins_yaml(pins_text)
-    if "expander" not in data:
+    # Parse first: it refuses bad expander keys, such as a missing key or a bit out of 0 to 7.
+    if parse_expander("pins.yaml", data) is None:
         return None
-    parse_expander("pins.yaml", data)  # refuses bad expander keys, such as a bit out of 0 to 7
     rows = [
         "| Bit | Chip pin | Net | Software use (source) | This board connects | Status |",
         "|---|---|---|---|---|---|",

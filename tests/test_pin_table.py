@@ -132,3 +132,15 @@ def test_expander_bit_out_of_range_is_bad_input(tmp_path, capsys):
     for args in (["--check", str(pins), str(doc)], [str(pins), str(doc)]):
         assert gpt.main(args) == 2
         assert "expander bit '8' is not 0 to 7" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("line", ["expander: U1\n", "expander_address: 0x20\n"])
+def test_expander_missing_key_is_bad_input(tmp_path, capsys, line):
+    pins = tmp_path / "pins.yaml"
+    pins.write_text(open(TOY2_PINS, encoding="utf-8").read().replace(line, ""), encoding="utf-8")
+    doc = tmp_path / "doc.md"
+    doc.write_text("<!-- pin-table:start -->\n<!-- pin-table:end -->\n", encoding="utf-8")
+    missing = line.split(":")[0]
+    for args in (["--check", str(pins), str(doc)], [str(pins), str(doc)]):
+        assert gpt.main(args) == 2
+        assert f"the expander needs all three keys, missing {missing}" in capsys.readouterr().err
