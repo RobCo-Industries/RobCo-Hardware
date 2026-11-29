@@ -22,10 +22,13 @@
 # stays ARM. An SPI display added to this board later must not use the default
 # D/C pin, GPIO 25, or the default reset pin, GPIO 4: toggling GPIO 25 would
 # switch the load rail V_SW.
+# ignore_sources skips the Holotape slot row of the Pins table as well. This
+# board has no holotape slot, so GPIO 12, 13, 20 and 21 stay free on its
+# header.
 board: terminal-controller
 connector: J1
 header: pi40
-ignore_sources: [Input example:GPIO16, Input example:GPIO23, Input example:GPIO24, SPI display:GPIO4, SPI display:GPIO25]
+ignore_sources: [Input example:GPIO16, Input example:GPIO23, Input example:GPIO24, SPI display:GPIO4, SPI display:GPIO25, Holotape slot]
 pins:
   - pin: 1
     name: 3V3

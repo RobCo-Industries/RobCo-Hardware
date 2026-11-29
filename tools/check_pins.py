@@ -210,6 +210,23 @@ def _functions(cell: str, count: int) -> List[str]:
     return [names[0]] + [n if " " in n or not prefix else f"{prefix} {n}" for n in names[1:]]
 
 
+def _labelled(cell: str, count: int) -> Optional[Tuple[str, List[str]]]:
+    """'Holotape slot: CS, `HOLO_BUS`. A note.' to ('Holotape slot', ['CS', 'HOLO_BUS']).
+
+    The label starts with a capital letter and holds no comma. With another
+    number of items than pins, each pin gets the whole text after the colon.
+    """
+    text = cell.split(". ")[0].rstrip(".")
+    m = re.fullmatch(r"([A-Z][^,:]*):\s+(.+)", text.strip())
+    if not m:
+        return None
+    rest = m.group(2).strip()
+    items = [x.strip().strip("`") for x in rest.split(",")]
+    if len(items) != count:
+        items = [rest] * count
+    return m.group(1).strip(), items
+
+
 def _tables(lines: List[str]) -> List[List[List[str]]]:
     tables: List[List[List[str]]] = []
     current: List[List[str]] = []
@@ -244,6 +261,12 @@ def parse_board_support(text: str) -> SoftwareUse:
         if head[:2] == ["Pins", "Function"]:
             for row in rows:
                 gpios = _gpio_list(row[0])
+                labelled = _labelled(row[1], len(gpios))
+                if labelled:
+                    label, items = labelled
+                    for g, f in zip(gpios, items):
+                        add(g, f, label)
+                    continue
                 for g, f in zip(gpios, _functions(row[1], len(gpios))):
                     add(g, f, "Pins")
         elif head and head[0] == "Board":

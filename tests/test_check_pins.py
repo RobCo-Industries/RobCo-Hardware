@@ -179,6 +179,68 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert cp.main(["--pins", str(tmp_path / "missing.yaml"), "--netlist", NET]) == 2
 
 
+PINS_HEAD = "| Pins | Function | Set by |\n|---|---|---|\n"
+SPI_ROW = "| GPIO 7, 8, 9, 10, 11 | SPI0 CE1, CE0, MISO, MOSI, SCLK at ALT0 | `spi_init()` |\n"
+HOLO_ROW = ("| GPIO 7, 12, 13, 20, 21 | Holotape slot: CS as a plain output, card detect, write protect, "
+            "`HOLO_BUS`, `HOLO_PWR`. GPIO 9's pull-down off. | `holo_init()` |\n")
+
+
+def pins_doc(*tables):
+    """A BOARD_SUPPORT.md text whose Pins section holds the given tables."""
+    return "# Board support\n\n## Pins\n\n" + "\n".join(tables) + "\n## Next\n"
+
+
+def test_labelled_row_has_its_own_source():
+    uses = cp.parse_board_support(pins_doc(PINS_HEAD + SPI_ROW + HOLO_ROW))
+    assert uses[7] == [("SPI0 CE1", "Pins"), ("CS as a plain output", "Holotape slot")]
+    assert uses[12] == [("card detect", "Holotape slot")]
+    assert uses[13] == [("write protect", "Holotape slot")]
+    assert uses[20] == [("HOLO_BUS", "Holotape slot")]
+    assert uses[21] == [("HOLO_PWR", "Holotape slot")]
+
+
+def test_labelled_row_with_another_item_count():
+    row = "| GPIO 5, 6, 12 | Spare pair: left, right. A note. | none |\n"
+    uses = cp.parse_board_support(pins_doc(PINS_HEAD + row))
+    assert uses[5] == uses[6] == uses[12] == [("left, right", "Spare pair")]
+
+
+def test_labelled_row_can_be_ignored(tmp_path):
+    spec = tmp_path / "board_support.md"
+    spec.write_text(open(SPEC, encoding="utf-8").read().replace(
+        "| GPIO 34 to 39", HOLO_ROW + "| GPIO 34 to 39"), encoding="utf-8")
+    base = pi40_yaml(change={7: ("GPIO4", "TFT RESET"), 26: ("GPIO7", "SPI0 CE1"), 32: ("GPIO12", "free"),
+                             33: ("GPIO13", "write protect"), 38: ("GPIO20", "HOLO_BUS"),
+                             40: ("GPIO21", "HOLO_PWR")})
+    code, problems = run(tmp_path, base, spec=str(spec))
+    assert code == cp.WRONG_USE
+    assert [p.text for p in problems] == [
+        "GPIO12 (pin 32): the software uses it as 'card detect', pins.yaml says 'free'"]
+    text = base.replace("header: pi40", "header: pi40\nignore_sources: [Holotape slot]")
+    assert run(tmp_path, text, spec=str(spec)) == (cp.OK, [])
+
+
+def test_plain_rows_keep_their_result():
+    uses = cp.parse_board_support(open(SPEC, encoding="utf-8").read())
+    assert uses == {
+        2: [("I2C SDA", "Pins")],
+        3: [("I2C SCL", "Pins")],
+        4: [("TFT RESET", "SPI display")],
+        5: [("UP", "Input example")],
+        7: [("SPI0 CE1", "Pins")],
+        8: [("SPI0 CE0", "Pins"), ("TFT CS", "SPI display")],
+        9: [("SPI0 MISO", "Pins"), ("TFT SDO", "SPI display")],
+        10: [("SPI0 MOSI", "Pins"), ("TFT SDI", "SPI display")],
+        11: [("SPI0 SCLK", "Pins"), ("TFT SCK", "SPI display")],
+        14: [("PL011 TXD", "Pins")],
+        15: [("PL011 RXD", "Pins")],
+        18: [("Audio channel 1", "Audio channels")],
+        25: [("TFT D/C", "SPI display")],
+        26: [("SELECT", "Input example")],
+        27: [("BACK", "Input example")],
+    }
+
+
 def test_yaml_subset():
     data = cp.parse_pins_yaml("a: 1  # c\nb: 'x y'\nl: [p, q]\npins:\n  - pin: 2\n    net: +5V\n")
     assert data == {"a": 1, "b": "x y", "l": ["p", "q"], "pins": [{"pin": 2, "net": "+5V"}]}
