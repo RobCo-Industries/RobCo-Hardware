@@ -25,10 +25,12 @@
 # ignore_sources skips the Holotape slot row of the Pins table as well. This
 # board has no holotape slot, so GPIO 12, 13, 20 and 21 stay free on its
 # header.
+# ignore_sources skips the Pip-Boy controls table too. This board has six
+# buttons and no such control.
 board: terminal-controller
 connector: J1
 header: pi40
-ignore_sources: [Input example:GPIO16, Input example:GPIO23, Input example:GPIO24, SPI display:GPIO4, SPI display:GPIO25, Holotape slot]
+ignore_sources: [Input example:GPIO16, Input example:GPIO23, Input example:GPIO24, SPI display:GPIO4, SPI display:GPIO25, Holotape slot, Pip-Boy controls]
 pins:
   - pin: 1
     name: 3V3

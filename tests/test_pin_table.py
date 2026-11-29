@@ -75,10 +75,10 @@ def test_pipboy_changed_pin_fails_the_check(tmp_path):
     assert gpt.main(["--check", str(bad), PB_DOC]) == 1
 
 
-def test_pipboy_map_is_complete_and_ignores_nothing():
+def test_pipboy_map_is_complete_and_ignores_only_the_controls():
     pm = cp.load_pins(PB_PINS)
     assert pm.header == "pi40" and sorted(e.pin for e in pm.pins) == list(range(1, 41))
-    assert pm.ignore == []
+    assert pm.ignore == ["Pip-Boy controls"]
     assert cp.check_software(pm, {}) == []
 
 
@@ -93,3 +93,4 @@ def test_pipboy_against_real_board_support():
     # The display defaults reach the panel socket.
     assert ("TFT D/C", "SPI display") in uses[25] and by_gpio[25].net == "TFT_DC"
     assert ("TFT RESET", "SPI display") in uses[4] and by_gpio[4].net == "TFT_RESET"
+

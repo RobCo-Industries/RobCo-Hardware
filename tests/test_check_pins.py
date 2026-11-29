@@ -246,3 +246,312 @@ def test_yaml_subset():
     assert data == {"a": 1, "b": "x y", "l": ["p", "q"], "pins": [{"pin": 2, "net": "+5V"}]}
     with pytest.raises(cp.InputError):
         cp.parse_pins_yaml("  - pin: 1\n")
+
+
+# ---------------------------------------------------------------------------
+# The Pip-Boy controls table and the I2C expander
+
+CONTROLS = """| Control | Signal | Pin |
+|---|---|---|
+| List knob | A | GPIO 23 |
+| List knob | B | GPIO 24 |
+| List knob | Push | GPIO 16 |
+| Submenu wheel | A | GPIO 17 |
+| Submenu wheel | B | GPIO 27 |
+| Radio tuner | A | GPIO 5 |
+| Radio tuner | B | GPIO 6 |
+| Volume wheel | A | GPIO 22 |
+| Volume wheel | B | GPIO 26 |
+| Mode selector | Position 0, STAT | Expander bit 0 |
+| Mode selector | Position 1, INV | Expander bit 1 |
+| Mode selector | Position 2, DATA | Expander bit 2 |
+| Mode selector | Position 3, MAP | Expander bit 3 |
+| Mode selector | Position 4, RADIO | Expander bit 4 |
+| Flashlight button | Press | Expander bit 5 |
+| Power button | Press | Expander bit 6 |
+| Spare | | Expander bit 7 |
+"""
+SELECTOR_WIRING = """| Bits 0 to 4 | When | What Pip-OS reads |
+|---|---|---|
+| One bit 0 and four bits 1 | The selector rests in GPIO 9 | That position |
+"""
+INPUTS = """| Input | Pin | Input | Pin |
+|---|---|---|---|
+| UP | GPIO 5 | BACK | GPIO 27 |
+| DOWN | GPIO 6 | Dial A | GPIO 23 |
+| LEFT | GPIO 17 | Dial B | GPIO 24 |
+| RIGHT | GPIO 22 | Dial push | GPIO 16 |
+| SELECT | GPIO 26 | | |
+"""
+BIT_USES = ["Mode selector Position 0, STAT", "Mode selector Position 1, INV", "Mode selector Position 2, DATA",
+            "Mode selector Position 3, MAP", "Mode selector Position 4, RADIO", "Flashlight button Press",
+            "Power button Press", "Spare"]
+
+
+def controls_spec(tmp_path, controls=CONTROLS):
+    """The fixture file with the controls table added to its Pins section."""
+    text = open(SPEC, encoding="utf-8").read().replace("### SPI display", controls + "\n### SPI display")
+    path = tmp_path / "board_support.md"
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def expander_yaml(base, bits=range(8), uses=None, address="0x20", ref="U6", nets=None):
+    uses = uses or {}
+    nets = nets or {}
+    lines = [f"expander: {ref}", f"expander_address: {address}", "expander_pins:"]
+    for b in bits:
+        lines += [f"  - bit: {b}", f"    net: {nets.get(b, f'XP{b}')}", f"    use: {uses.get(b, BIT_USES[b])}",
+                  "    source: BOARD_SUPPORT.md Pip-Boy controls"]
+    return base + "\n".join(lines) + "\n"
+
+
+def controls_pi40(drop=(), **kw):
+    """A pi40 map that follows the controls table: input example ignored."""
+    base = pi40_yaml(drop=drop).replace("header: pi40", "header: pi40\nignore_sources: [Input example]")
+    uses = {23: "List knob A", 24: "List knob B", 16: "List knob Push", 17: "Submenu wheel A",
+            27: "Submenu wheel B", 5: "Radio tuner A", 6: "Radio tuner B", 22: "Volume wheel A", 26: "Volume wheel B"}
+    out = []
+    gpio = None
+    for line in base.splitlines():
+        m = line.strip()
+        if m.startswith("name: GPIO"):
+            gpio = int(m[len("name: GPIO"):])
+        if m.startswith("use: ") and gpio in uses:
+            line = f"    use: {uses[gpio]}"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def test_control_table_gpio_uses(tmp_path):
+    uses = cp.parse_board_support(pins_doc(INPUTS, CONTROLS))
+    assert uses[23] == [("Dial A", "Input example"), ("List knob A", "Pip-Boy controls")]
+    assert uses[24] == [("Dial B", "Input example"), ("List knob B", "Pip-Boy controls")]
+    assert uses[16] == [("Dial push", "Input example"), ("List knob Push", "Pip-Boy controls")]
+    assert uses[17] == [("LEFT", "Input example"), ("Submenu wheel A", "Pip-Boy controls")]
+    assert uses[27] == [("BACK", "Input example"), ("Submenu wheel B", "Pip-Boy controls")]
+    assert uses[5] == [("UP", "Input example"), ("Radio tuner A", "Pip-Boy controls")]
+    assert uses[6] == [("DOWN", "Input example"), ("Radio tuner B", "Pip-Boy controls")]
+    assert uses[22] == [("RIGHT", "Input example"), ("Volume wheel A", "Pip-Boy controls")]
+    assert uses[26] == [("SELECT", "Input example"), ("Volume wheel B", "Pip-Boy controls")]
+    assert sum(1 for v in uses.values() for _, s in v if s == "Pip-Boy controls") == 9
+
+
+def test_control_table_expander_uses():
+    bits = cp.parse_expander_uses(pins_doc(INPUTS, CONTROLS))
+    assert bits == {b: [(u, "Pip-Boy controls")] for b, u in enumerate(BIT_USES)}
+    assert cp.parse_expander_uses(open(SPEC, encoding="utf-8").read()) == {}
+
+
+def test_selector_wiring_table_is_skipped():
+    with_wiring = pins_doc(INPUTS, CONTROLS, SELECTOR_WIRING)
+    assert cp.parse_board_support(with_wiring) == cp.parse_board_support(pins_doc(INPUTS, CONTROLS))
+    assert cp.parse_expander_uses(with_wiring) == cp.parse_expander_uses(pins_doc(INPUTS, CONTROLS))
+
+
+def refused(tmp_path, controls, needle):
+    spec = controls_spec(tmp_path, controls)
+    with pytest.raises(cp.InputError) as err:
+        cp.parse_board_support(open(spec, encoding="utf-8").read())
+    assert needle in str(err.value)
+    with pytest.raises(cp.InputError):
+        cp.parse_expander_uses(open(spec, encoding="utf-8").read())
+    pins = tmp_path / "pins.yaml"
+    pins.write_text(pi40_yaml(), encoding="utf-8")
+    assert cp.main(["--pins", str(pins), "--board-support", spec]) == cp.USAGE
+
+
+def test_control_table_refuses_half_an_encoder(tmp_path):
+    refused(tmp_path, CONTROLS.replace("| Radio tuner | B | GPIO 6 |\n", ""), "Radio tuner")
+    refused(tmp_path, CONTROLS.replace("| Radio tuner | A | GPIO 5 |\n", ""), "Radio tuner")
+
+
+def test_control_table_refuses_a_selector_with_a_gap(tmp_path):
+    refused(tmp_path, CONTROLS.replace("Position 2, DATA", "Position 3, DATA"), "Mode selector")
+    refused(tmp_path, CONTROLS.replace("| Mode selector | Position 2, DATA | Expander bit 2 |\n", "")
+            .replace("Position 3, MAP", "Position 2, MAP").replace("Position 4, RADIO", "Position 3, RADIO")
+            .replace("| Spare | | Expander bit 7 |", "| Spare | | Expander bit 2 |"), "Mode selector")
+
+
+def test_control_table_refuses_a_pin_named_twice(tmp_path):
+    refused(tmp_path, CONTROLS.replace("| List knob | Push | GPIO 16 |", "| List knob | Push | GPIO 23 |"), "GPIO 23")
+    refused(tmp_path, CONTROLS.replace("| Spare | | Expander bit 7 |", "| Spare | | Expander bit 6 |"),
+            "Expander bit 6")
+    refused(tmp_path, CONTROLS.replace("| Spare | | Expander bit 7 |", "| Spare | | Expander bit 8 |"),
+            "Expander bit 8")
+
+
+def test_expander_keys_come_together(tmp_path):
+    full = expander_yaml(toy_yaml())
+    path = tmp_path / "pins.yaml"
+    for key in ("expander", "expander_address", "expander_pins"):
+        kept = [ln for ln in full.splitlines()
+                if not ln.startswith(("expander", "  ", "    ")) or ln.startswith(key + ":")
+                or (key == "expander_pins" and ln.startswith(" "))]
+        path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        with pytest.raises(cp.InputError):
+            cp.load_pins(str(path))
+    for bad in (full.replace("bit: 7", "bit: 8"), full.replace("bit: 7", "bit: 6"),
+                full.replace("0x20", "0x30"), full.replace("    use: Spare\n", "")):
+        path.write_text(bad, encoding="utf-8")
+        with pytest.raises(cp.InputError):
+            cp.load_pins(str(path))
+        assert cp.main(["--pins", str(path), "--board-support", SPEC]) == cp.USAGE
+    path.write_text(full, encoding="utf-8")
+    pm = cp.load_pins(str(path))
+    assert (pm.expander, pm.expander_address) == ("U6", 0x20)
+    assert [(e.bit, e.net, e.use) for e in pm.expander_pins][5] == (5, "XP5", "Flashlight button Press")
+    assert cp.load_pins(TOY_PINS).expander is None
+
+
+def test_expander_bit_with_another_use_fails(tmp_path):
+    spec = controls_spec(tmp_path)
+    text = expander_yaml(controls_pi40(), uses={5: "light"})
+    code, problems = run(tmp_path, text, spec=spec)
+    assert code == cp.WRONG_USE
+    assert [p.text for p in problems] == [
+        "U6 bit 5: the software uses it as 'Flashlight button Press', pins.yaml says 'light'"]
+    assert run(tmp_path, expander_yaml(pi40_yaml(), uses={5: "light"}).replace(
+        "header: pi40", "header: pi40\nignore_sources: [Pip-Boy controls]"), spec=spec) == (cp.OK, [])
+    assert run(tmp_path, expander_yaml(controls_pi40()), spec=spec) == (cp.OK, [])
+
+
+def test_expander_bit_missing_fails_on_pi40(tmp_path):
+    spec = controls_spec(tmp_path)
+    code, problems = run(tmp_path, expander_yaml(controls_pi40(), bits=[0, 1, 2, 3, 4, 6, 7]), spec=spec)
+    assert code == cp.MISSING_USE
+    assert [p.text for p in problems] == [
+        "expander bit 5: used by the software as 'Flashlight button Press' (Pip-Boy controls), missing from pins.yaml"]
+    code, problems = run(tmp_path, controls_pi40(), spec=spec)
+    assert code == cp.MISSING_USE
+    assert len(problems) == 8 and all(p.text.startswith(f"expander bit {b}:") for b, p in enumerate(problems))
+    # A generic header lists what it carries: a missing bit is fine there.
+    assert cp.run(TOY_PINS, None, spec) == (cp.OK, [])
+
+
+def test_either_wiring_name_needs_its_table(tmp_path):
+    spec = controls_spec(tmp_path)
+    full_inputs = open(SPEC, encoding="utf-8").read().replace(
+        "| SELECT | GPIO 26 | | |", "| SELECT | GPIO 26 | Dial A | GPIO 23 |")
+    spec_path = tmp_path / "board_support.md"
+    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + "\n### SPI display"), encoding="utf-8")
+    spec = str(spec_path)
+    # Input example wiring, controls ignored: 'List knob A' is wrong.
+    text = expander_yaml(pi40_yaml(change={16: ("GPIO23", "List knob A")}).replace(
+        "header: pi40", "header: pi40\nignore_sources: [Pip-Boy controls]"))
+    code, problems = run(tmp_path, text, spec=spec)
+    assert code == cp.WRONG_USE
+    assert problems[0].text == "GPIO23 (pin 16): the software uses it as 'Dial A', pins.yaml says 'List knob A'"
+    # Controls wiring, input example ignored: 'Dial A' is wrong.
+    text = expander_yaml(controls_pi40()).replace("use: List knob A", "use: Dial A")
+    code, problems = run(tmp_path, text, spec=spec)
+    assert code == cp.WRONG_USE
+    assert problems[0].text == "GPIO23 (pin 16): the software uses it as 'List knob A', pins.yaml says 'Dial A'"
+
+
+EXP_NET_HEAD = """(export (version "E")
+  (components
+    (comp (ref "J1") (value "h"))
+    (comp (ref "U6") (value "PCA9554")))
+  (nets
+"""
+
+
+def exp_netlist(port=None, straps=("GND", "GND", "GND"), extra=""):
+    """A netlist with J1 pin 3 on SIG and U6 with the given port nets {pin: net}."""
+    port = port if port is not None else {p: f"/XP{i}" for i, p in enumerate(cp.EXPANDER_PORT_PINS)}
+    by_net = {}
+    for pin, net in port.items():
+        by_net.setdefault(net, []).append(pin)
+    for pin, net in zip(("1", "2", "3"), straps):
+        by_net.setdefault(net, []).append(pin)
+    by_net.setdefault("unconnected-(U6-INT-Pad13)", []).append("13")
+    nets = ['    (net (code "1") (name "/SIG") (node (ref "J1") (pin "3")))',
+            '    (net (code "2") (name "+5V") (node (ref "J1") (pin "1")))',
+            '    (net (code "3") (name "GND") (node (ref "J1") (pin "2")))'] if "GND" not in by_net else [
+            '    (net (code "1") (name "/SIG") (node (ref "J1") (pin "3")))',
+            '    (net (code "2") (name "+5V") (node (ref "J1") (pin "1")))']
+    for n, (net, pins) in enumerate(sorted(by_net.items()), start=10):
+        nodes = " ".join(f'(node (ref "U6") (pin "{p}"))' for p in pins)
+        if net == "GND":
+            nodes = '(node (ref "J1") (pin "2")) ' + nodes
+        nets.append(f'    (net (code "{n}") (name "{net}") {nodes})')
+    return EXP_NET_HEAD + "\n".join(nets) + extra + "))\n"
+
+
+def run_net(tmp_path, yaml_text, net_text):
+    path = tmp_path / "x.net"
+    path.write_text(net_text, encoding="utf-8")
+    return run(tmp_path, yaml_text, net=str(path))
+
+
+def test_expander_net_follows_the_netlist(tmp_path):
+    text = expander_yaml(toy_yaml())
+    assert run_net(tmp_path, text, exp_netlist()) == (cp.OK, [])
+    code, problems = run_net(tmp_path, text.replace("net: XP3", "net: B"), exp_netlist())
+    assert code == cp.WRONG_NET
+    assert [p.text for p in problems] == ["U6 bit 3 (pin 7): netlist has net 'XP3', pins.yaml says 'B'"]
+    port = {p: f"/XP{i}" for i, p in enumerate(cp.EXPANDER_PORT_PINS) if i != 3}
+    code, problems = run_net(tmp_path, text, exp_netlist(port))
+    assert code == cp.MISSING_PIN
+    assert [p.text for p in problems] == ["U6 bit 3 (pin 7): in pins.yaml but open in the netlist"]
+    code, problems = run_net(tmp_path, expander_yaml(toy_yaml(), bits=range(7)), exp_netlist())
+    assert code == cp.MISSING_PIN
+    assert [p.text for p in problems] == ["U6 bit 7 (pin 12): net 'XP7' in the netlist but not in pins.yaml"]
+    code, problems = run_net(tmp_path, expander_yaml(toy_yaml(), ref="U9"), exp_netlist())
+    assert (code, [p.text for p in problems]) == (cp.MISSING_PIN, ["expander U9 is not in the netlist"])
+    local = {p: (f"/Controls/MODE_{i}" if i < 5 else f"/XP{i}") for i, p in enumerate(cp.EXPANDER_PORT_PINS)}
+    mode = expander_yaml(toy_yaml(), nets={i: f"MODE_{i}" for i in range(5)})
+    assert run_net(tmp_path, mode, exp_netlist(local)) == (cp.OK, [])
+
+
+def test_expander_address_follows_the_straps(tmp_path):
+    text = expander_yaml(toy_yaml())
+    code, problems = run_net(tmp_path, text, exp_netlist(straps=("+3V3", "GND", "GND")))
+    assert code == cp.WRONG_ADDRESS == 15
+    assert [p.text for p in problems] == ["U6: address pins give 0x21, pins.yaml says 0x20"]
+    assert run_net(tmp_path, text.replace("0x20", "0x21"), exp_netlist(straps=("+3V3", "GND", "GND"))) == (cp.OK, [])
+    code, problems = run_net(tmp_path, text, exp_netlist(straps=("GND", "/X", "GND")))
+    assert code == cp.WRONG_ADDRESS
+    assert [p.text for p in problems] == ["U6 pin 2 (A1): on net 'X', not on GND or +3V3"]
+    assert run_net(tmp_path, text.replace("0x20", "0x38"), exp_netlist()) == (cp.OK, [])
+
+
+def test_two_lines_on_one_net_fail(tmp_path):
+    code, problems = run(tmp_path, toy_yaml(p4=("GPIO4", "SIG", "x")))
+    assert code == cp.SHARED_NET == 16
+    assert [p.text for p in problems] == ["net 'SIG' is on GPIO25 (pin 3) and on GPIO4 (pin 4)"]
+    code, problems = run(tmp_path, expander_yaml(toy_yaml(), nets={2: "SIG"}))
+    assert (code, [p.text for p in problems]) == (cp.SHARED_NET, ["net 'SIG' is on GPIO25 (pin 3) and on U6 bit 2"])
+    code, problems = run(tmp_path, expander_yaml(toy_yaml(), nets={2: "GND"}))
+    assert (code, [p.text for p in problems]) == (cp.SHARED_NET, ["U6 bit 2: net 'GND' is a rail"])
+    assert run(tmp_path, toy_yaml(p4=("GPIO4", "NC", "none"), p5=("GPIO5", "NC", "none"))) == (cp.OK, [])
+
+
+def test_real_board_support_has_the_controls():
+    if not os.path.exists(REAL_SPEC):
+        if os.environ.get("ROBCO_REQUIRE_BOARD_SUPPORT") == "1":
+            pytest.fail("BOARD_SUPPORT.md not found at " + REAL_SPEC)
+        pytest.skip("set ROBCO_BOARD_SUPPORT or check out RobCo-Core next to this repository")
+    text = open(REAL_SPEC, encoding="utf-8").read()
+    assert ("List knob A", "Pip-Boy controls") in cp.parse_board_support(text)[23]
+    assert cp.parse_expander_uses(text)[5] == [("Flashlight button Press", "Pip-Boy controls")]
+
+
+def test_toy2_expander_against_its_netlist(tmp_path):
+    import shutil
+    import subprocess
+    cli = ""
+    for path in (os.environ.get("KICAD_CLI", ""), "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
+                 shutil.which("kicad-cli") or ""):
+        if path and os.path.exists(path):
+            cli = path
+            break
+    if not cli:
+        pytest.skip("no kicad-cli")
+    out = str(tmp_path / "toy2.net")
+    subprocess.run([cli, "sch", "export", "netlist", "-o", out, os.path.join(ROOT, "toy2", "kicad", "toy2.kicad_sch")],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    pins = os.path.join(ROOT, "toy2", "spec", "pins.yaml")
+    assert cp.load_pins(pins).expander == "U1"
+    assert cp.run(pins, out, None) == (cp.OK, [])
