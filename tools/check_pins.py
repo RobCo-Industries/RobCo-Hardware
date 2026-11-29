@@ -36,6 +36,8 @@ and `expander_pins`, a list of entries with `bit`, `net` and `use`. With
 port pin must be listed, and the address pins A0 to A2 on GND or +3V3 must
 give the low bits of the address. Each GPIO and expander line must have a net
 of its own, and no expander line may sit on a rail. That check always runs.
+With `--netlist` it compares the nets of the netlist. Without, an expander net
+such as `SIG` meets a header net that ends in it, such as `/Controls/SIG`.
 
 Exit codes. With several kinds of difference, the lowest code wins.
     0   no difference
@@ -630,32 +632,45 @@ def check_wiring_choice(pm: PinMap, uses: SoftwareUse) -> None:
                          "A board carries one wiring: list the other in ignore_sources, or both.")
 
 
-def check_shared_nets(pm: PinMap) -> List[Problem]:
-    """Each header GPIO and each expander line has a net of its own."""
+def check_shared_nets(pm: PinMap, nl: Optional[netlist_mod.Netlist] = None) -> List[Problem]:
+    """Each header GPIO and each expander line has a net of its own.
+
+    With a netlist, a line's net is the one the netlist gives its pin, so a
+    header pin and an expander bit on one net meet whatever names pins.yaml
+    uses. Without one, an expander line meets a header line whose net ends in
+    its name, as the expander check reads a leaf name.
+    """
+    pin_net = nl.pin_net() if nl else {}
     problems: List[Problem] = []
-    places: List[Tuple[str, str]] = []
+    # (net, where, a header pin's net from pins.yaml, an expander bit's net from pins.yaml)
+    places: List[Tuple[str, str, bool, bool]] = []
     for e in pm.pins:
         if e.gpio is not None and e.net not in NC_NETS:
-            places.append((e.net, f"GPIO{e.gpio} (pin {e.pin})"))
+            got = pin_net.get((pm.connector, str(e.pin)))
+            places.append((netlist_mod.short_net(got) if got else e.net, f"GPIO{e.gpio} (pin {e.pin})",
+                           got is None, False))
     for x in sorted(pm.expander_pins, key=lambda x: x.bit):
         if x.net in RAILS:
             problems.append(Problem(SHARED_NET, f"{pm.expander} bit {x.bit}: net '{x.net}' is a rail"))
-        else:
-            places.append((x.net, f"{pm.expander} bit {x.bit}"))
-    first: Dict[str, str] = {}
-    for net, where in places:
-        if net in first:
-            problems.append(Problem(SHARED_NET, f"net '{net}' is on {first[net]} and on {where}"))
-        else:
-            first[net] = where
+            continue
+        got = pin_net.get((pm.expander or "", EXPANDER_PORT_PINS[x.bit]))
+        places.append((netlist_mod.short_net(got) if got else x.net, f"{pm.expander} bit {x.bit}", False, got is None))
+    for k, (net, where, _, bit_guess) in enumerate(places):
+        for other, first, header_guess, _ in places[:k]:
+            # Without the netlist, an expander leaf name meets the header net that ends in it.
+            guess = header_guess and bit_guess and _leaf(other) == net
+            if other == net or guess:
+                problems.append(Problem(SHARED_NET, f"net '{other}' is on {first} and on {where}"))
+                break
     return problems
 
 
 def run(pins: str, net: Optional[str], board_support: Optional[str]) -> Tuple[int, List[Problem]]:
     pm = load_pins(pins)
-    problems: List[Problem] = check_shared_nets(pm)
-    if net:
-        problems += check_netlist(pm, netlist_mod.load(net))
+    nl = netlist_mod.load(net) if net else None
+    problems: List[Problem] = check_shared_nets(pm, nl)
+    if nl:
+        problems += check_netlist(pm, nl)
     if board_support:
         with open(board_support, encoding="utf-8") as fh:
             text = fh.read()

@@ -613,6 +613,27 @@ def test_two_lines_on_one_net_fail(tmp_path):
     assert run(tmp_path, toy_yaml(p4=("GPIO4", "NC", "none"), p5=("GPIO5", "NC", "none"))) == (cp.OK, [])
 
 
+def test_two_lines_on_one_hierarchical_net_fail(tmp_path):
+    # pins.yaml names the header pin by its full net and the expander bit by its leaf.
+    text = expander_yaml(toy_yaml(p3=("GPIO25", "/Controls/SIG", "toy LED")), nets={2: "SIG"})
+    port = {p: ("/Controls/SIG" if i == 2 else f"/XP{i}") for i, p in enumerate(cp.EXPANDER_PORT_PINS)}
+    # One KiCad net joins J1 pin 3 and U6 pin 6.
+    net = exp_netlist(port).replace('    (net (code "1") (name "/SIG") (node (ref "J1") (pin "3")))\n', "").replace(
+        '(name "/Controls/SIG") ', '(name "/Controls/SIG") (node (ref "J1") (pin "3")) ')
+    code, problems = run_net(tmp_path, text, net)
+    assert (code, [p.text for p in problems]) == (
+        cp.SHARED_NET, ["net '/Controls/SIG' is on GPIO25 (pin 3) and on U6 bit 2"])
+    # The netlist joins the two lines even when pins.yaml names the bit's net wrong.
+    code, problems = run_net(tmp_path, text.replace("net: SIG", "net: OTHER"), net)
+    assert "net '/Controls/SIG' is on GPIO25 (pin 3) and on U6 bit 2" in [p.text for p in problems]
+    # Without a netlist, the leaf of an expander net meets the header net.
+    code, problems = run(tmp_path, text)
+    assert (code, [p.text for p in problems]) == (
+        cp.SHARED_NET, ["net '/Controls/SIG' is on GPIO25 (pin 3) and on U6 bit 2"])
+    # Two sheets may each have a local net of one name on the header.
+    assert run(tmp_path, toy_yaml(p3=("GPIO25", "/A/SIG", "toy LED"), p4=("GPIO4", "/B/SIG", "x"))) == (cp.OK, [])
+
+
 def test_real_board_support_has_the_controls():
     if not os.path.exists(REAL_SPEC):
         if os.environ.get("ROBCO_REQUIRE_BOARD_SUPPORT") == "1":
