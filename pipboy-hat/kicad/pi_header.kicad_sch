@@ -2841,7 +2841,7 @@
 		)
 		(uuid "d43383a5-d571-5d74-a42b-e4419a01c3bf")
 	)
-	(global_label "BTN_LEFT"
+	(global_label "SUB_A"
 		(shape input)
 		(at 49.53 55.88 180)
 		(fields_autoplaced yes)
@@ -2905,7 +2905,7 @@
 		)
 		(uuid "76033abb-d566-5405-b953-09b2ebf1f73d")
 	)
-	(global_label "BTN_BACK"
+	(global_label "SUB_B"
 		(shape input)
 		(at 49.53 58.42 180)
 		(fields_autoplaced yes)
@@ -2947,7 +2947,7 @@
 		)
 		(uuid "0e488f31-4f26-58df-a159-fe4b957ca147")
 	)
-	(global_label "BTN_RIGHT"
+	(global_label "VOL_A"
 		(shape input)
 		(at 49.53 60.96 180)
 		(fields_autoplaced yes)
@@ -2979,7 +2979,7 @@
 		)
 		(uuid "8ed3d247-d254-5fd6-b8be-69a04e907751")
 	)
-	(global_label "DIAL_A"
+	(global_label "LIST_A"
 		(shape input)
 		(at 69.85 60.96 0)
 		(fields_autoplaced yes)
@@ -3021,7 +3021,7 @@
 		)
 		(uuid "b67aec67-bb51-5d80-9a17-0c040b12936d")
 	)
-	(global_label "DIAL_B"
+	(global_label "LIST_B"
 		(shape input)
 		(at 69.85 63.5 0)
 		(fields_autoplaced yes)
@@ -3329,7 +3329,7 @@
 		)
 		(uuid "ed29f328-3b37-56be-98a1-a32f006d1235")
 	)
-	(global_label "BTN_UP"
+	(global_label "TUNE_A"
 		(shape input)
 		(at 49.53 78.74 180)
 		(fields_autoplaced yes)
@@ -3371,7 +3371,7 @@
 		)
 		(uuid "854a9b41-7512-57e0-8178-7a1117d5e07a")
 	)
-	(global_label "BTN_DOWN"
+	(global_label "TUNE_B"
 		(shape input)
 		(at 49.53 81.28 180)
 		(fields_autoplaced yes)
@@ -3509,7 +3509,7 @@
 		)
 		(uuid "b734d1ac-6c16-5178-b4bc-bf4a0908e8ba")
 	)
-	(global_label "DIAL_PUSH"
+	(global_label "LIST_PUSH"
 		(shape input)
 		(at 69.85 86.36 0)
 		(fields_autoplaced yes)
@@ -3541,7 +3541,7 @@
 		)
 		(uuid "894879ff-b008-5654-be32-6f223101dc61")
 	)
-	(global_label "BTN_SELECT"
+	(global_label "VOL_B"
 		(shape input)
 		(at 49.53 88.9 180)
 		(fields_autoplaced yes)

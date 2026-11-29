@@ -14,13 +14,15 @@ from sheets.parts import SJ2, SOIC8, decoupling, note, res
 # None is not connected and gets a flag.
 J1_NETS = {
     1: "+3V3", 2: "+5V", 3: "I2C_SDA", 4: "+5V", 5: "I2C_SCL", 6: "GND", 7: "TFT_RESET", 8: "UART_TX",
-    9: "GND", 10: "UART_RX", 11: "BTN_LEFT", 12: "AUDIO_PWM", 13: "BTN_BACK", 14: "GND",
-    15: "BTN_RIGHT", 16: "DIAL_A", 17: "+3V3", 18: "DIAL_B", 19: "SPI_MOSI", 20: "GND", 21: "SPI_MISO",
+    9: "GND", 10: "UART_RX", 11: "SUB_A", 12: "AUDIO_PWM", 13: "SUB_B", 14: "GND",
+    15: "VOL_A", 16: "LIST_A", 17: "+3V3", 18: "LIST_B", 19: "SPI_MOSI", 20: "GND", 21: "SPI_MISO",
     22: "TFT_DC", 23: "SPI_SCLK", 24: "TFT_CS", 25: "GND", 26: "HOLO_CS", 27: "ID_SD", 28: "ID_SC",
-    29: "BTN_UP", 30: "GND", 31: "BTN_DOWN", 32: "HOLO_CD", 33: "HOLO_WP", 34: "GND", 35: "TFT_BL",
-    36: "DIAL_PUSH", 37: "BTN_SELECT", 38: "HOLO_BUS", 39: "GND", 40: "HOLO_PWR",
+    29: "TUNE_A", 30: "GND", 31: "TUNE_B", 32: "HOLO_CD", 33: "HOLO_WP", 34: "GND", 35: "TFT_BL",
+    36: "LIST_PUSH", 37: "VOL_B", 38: "HOLO_BUS", 39: "GND", 40: "HOLO_PWR",
 }
 RAILS = ("+3V3", "+5V", "GND")
+# The nine control lines come in from the controls sheet.
+CONTROLS = ("LIST_A", "LIST_B", "LIST_PUSH", "SUB_A", "SUB_B", "TUNE_A", "TUNE_B", "VOL_A", "VOL_B")
 # Shape of each global label seen from this sheet: the Pi's direction.
 SHAPES = {"I2C_SDA": "bidirectional", "I2C_SCL": "output", "ID_SD": "bidirectional", "ID_SC": "output",
           "UART_RX": "input", "UART_TX": "output", "SPI_MISO": "input",
@@ -45,8 +47,7 @@ def header(s: Schematic) -> None:
             s.power_symbol(net, end, rot=90 if left else 270,
                            value_at=(-g(4 + len(net)), g(0)) if left else (g(3), -0.6 if net == "GND" else 0))
         else:
-            s.global_label(j1, p, net, shape=SHAPES.get(net, "input" if net.startswith(("BTN", "DIAL"))
-                                                         else "output"), stub=g(3))
+            s.global_label(j1, p, net, shape=SHAPES.get(net, "input" if net in CONTROLS else "output"), stub=g(3))
     note(s, "Odd pins left, even pins right.\n"
             "Pin 26, CE1, selects the holotape card.\n"
             "GPIO 12, 13: card detect, write protect.\n"

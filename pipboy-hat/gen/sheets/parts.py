@@ -1,8 +1,7 @@
 """Footprints and small drawing helpers shared by the Pip-Boy HAT sheets.
 
 Every stock footprint named here exists in the KiCad 10.0.8 stock libraries.
-The fuse, the dial and the amplifier module use own footprints in
-lib/RobCo.pretty.
+The fuse and the amplifier module use own footprints in lib/RobCo.pretty.
 """
 
 from __future__ import annotations
@@ -22,16 +21,16 @@ DO15 = "Diode_THT:D_DO-15_P12.70mm_Horizontal"
 TO92 = "Package_TO_SOT_THT:TO-92_Inline"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 SOIC8 = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+SOIC16W = "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm"
+SIP9 = "Resistor_THT:R_Array_SIP9"
 TP_LOOP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 TP_LOOP_BIG = "TestPoint:TestPoint_Loop_D3.80mm_Drill2.0mm"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_{}_P2.54mm_Vertical"
 SJ2 = "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
-KEY_12MM = "Button_Switch_THT:SW_PUSH-12mm"
 # F1, MF-R090 class, 0.9 A hold: the 1.1 A class outline, 10.0 x 3.5 mm, not
 # the smaller MF-R020 one. Body sizes from memory, to verify.
 FUSE_MF_R = "RobCo:Fuse_PTC_Radial_W10.0mm_T3.5mm_P5.10mm"
 PAM8302A_MODULE = "RobCo:PAM8302A_Module_In1x05_P2.54mm_Out1x02_P3.50mm"
-ENCODER = "RobCo:RotaryEncoder_Bourns_PEC11R-Switch_Vertical"
 
 # Fields of a vertical two-pin part, to its right.
 RIGHT = dict(ref_at=(g(2), g(-1)), value_at=(g(2), g(1)))

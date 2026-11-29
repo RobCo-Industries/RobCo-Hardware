@@ -6,15 +6,17 @@
 # from), connects (what the pin reaches on this board), status.
 # tools/check_pins.py reads this file. Keep to this simple YAML shape.
 #
-# ignore_sources skips the Pip-Boy controls table only. That table puts four
-# encoders and a push on the nine pins of the input example, and the rest on
-# an I2C expander. This board still carries the keys and the dial of the input
-# example, and a board has one of the two wirings. The entry goes when the
-# controls arrive on this board. Every other GPIO that BOARD_SUPPORT.md lists
-# has its software use here, so the board runs with an unedited configuration:
+# ignore_sources skips the input example table. This board carries the
+# controls of the Pip-Boy controls table, which names the same nine pins as
+# the input example, and a board has one of the two wirings. Four encoders and
+# the list push sit on those nine pins. The mode selector and the two buttons
+# sit on the I2C expander U6 at 0x20, listed under expander_pins. Every GPIO
+# that BOARD_SUPPORT.md lists has its software use here, so the board runs
+# with an unedited configuration:
 # - Pins: I2C on GPIO 2 and 3, PL011 on GPIO 14 and 15, SPI0 on GPIO 7 to 11.
 # - Audio channel 1 on GPIO 18, the Zero's PWM pin.
-# - Input example: six buttons and the dial with its push.
+# - Pip-Boy controls: four encoders, the list push, and on U6 the mode
+#   selector, the flashlight button and the power button.
 # - SPI display: CS on CE0, D/C on GPIO 25, RESET on GPIO 4. GPIO 8 to 11 keep
 #   their SPI0 names, which the check accepts as well as the TFT names.
 # GPIO 19 switches the backlight. No software table names it, so the check
@@ -25,11 +27,12 @@
 # bus buffer, HOLO_BUS, and GPIO 21 switches its supply, HOLO_PWR. The holotape
 # slot row of the Pins table names those four uses, so the check covers them.
 # GPIO 7 keeps its SPI0 name, which the check accepts as well as the slot's.
-# After the slot the board has no free GPIO.
+# After the slot the board has no free GPIO. No expander line reaches a Pi
+# pin, and the expander's INT, XINT, goes to the test point TP11.
 board: pipboy-hat
 connector: J1
 header: pi40
-ignore_sources: [Pip-Boy controls]
+ignore_sources: [Input example]
 pins:
   - pin: 1
     name: 3V3
@@ -37,7 +40,7 @@ pins:
     net: +3V3
     use: power
     source: power
-    connects: 3V3 rail: display VCC, backlight switch Q1, U1, pull-ups, TP1. Not the card.
+    connects: 3V3 rail: display VCC, backlight switch Q1, U1, U6, RN1, pull-ups, TP1. Not the card.
     status: used
   - pin: 2
     name: 5V
@@ -53,7 +56,7 @@ pins:
     net: I2C_SDA
     use: I2C SDA
     source: BOARD_SUPPORT.md Pins
-    connects: I2C SDA to U1, TP4
+    connects: I2C SDA to U1, U6, TP4
     status: used
   - pin: 4
     name: 5V
@@ -69,7 +72,7 @@ pins:
     net: I2C_SCL
     use: I2C SCL
     source: BOARD_SUPPORT.md Pins
-    connects: I2C SCL to U1, TP5
+    connects: I2C SCL to U1, U6, TP5
     status: used
   - pin: 6
     name: GND
@@ -114,10 +117,10 @@ pins:
   - pin: 11
     name: GPIO17
     function: GPIO 17
-    net: BTN_LEFT
-    use: LEFT
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW3 and J5 pin 4 through R42, 1 kOhm
+    net: SUB_A
+    use: Submenu wheel A
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J8 pin 1 through R42, 1 kOhm, C42
     status: used
   - pin: 12
     name: GPIO18
@@ -130,10 +133,10 @@ pins:
   - pin: 13
     name: GPIO27
     function: GPIO 27
-    net: BTN_BACK
-    use: BACK
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW6 and J5 pin 7 through R45, 1 kOhm
+    net: SUB_B
+    use: Submenu wheel B
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J8 pin 3 through R43, 1 kOhm, C43
     status: used
   - pin: 14
     name: GND
@@ -146,18 +149,18 @@ pins:
   - pin: 15
     name: GPIO22
     function: GPIO 22
-    net: BTN_RIGHT
-    use: RIGHT
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW4 and J5 pin 5 through R43, 1 kOhm
+    net: VOL_A
+    use: Volume wheel A
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J10 pin 1 through R46, 1 kOhm, C46
     status: used
   - pin: 16
     name: GPIO23
     function: GPIO 23
-    net: DIAL_A
-    use: Dial A
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW7 A and J5 pin 8 through R46, 1 kOhm, C47
+    net: LIST_A
+    use: List knob A
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J5 pin 1 through R40, 1 kOhm, C40
     status: used
   - pin: 17
     name: 3V3
@@ -170,10 +173,10 @@ pins:
   - pin: 18
     name: GPIO24
     function: GPIO 24
-    net: DIAL_B
-    use: Dial B
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW7 B and J5 pin 9 through R47, 1 kOhm, C48
+    net: LIST_B
+    use: List knob B
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J5 pin 3 through R41, 1 kOhm, C41
     status: used
   - pin: 19
     name: GPIO10
@@ -258,10 +261,10 @@ pins:
   - pin: 29
     name: GPIO5
     function: GPIO 5
-    net: BTN_UP
-    use: UP
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW1 and J5 pin 2 through R40, 1 kOhm
+    net: TUNE_A
+    use: Radio tuner A
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J9 pin 1 through R44, 1 kOhm, C44
     status: used
   - pin: 30
     name: GND
@@ -274,10 +277,10 @@ pins:
   - pin: 31
     name: GPIO6
     function: GPIO 6
-    net: BTN_DOWN
-    use: DOWN
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW2 and J5 pin 3 through R41, 1 kOhm
+    net: TUNE_B
+    use: Radio tuner B
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J9 pin 3 through R45, 1 kOhm, C45
     status: used
   - pin: 32
     name: GPIO12
@@ -314,18 +317,18 @@ pins:
   - pin: 36
     name: GPIO16
     function: GPIO 16
-    net: DIAL_PUSH
-    use: Dial push
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW7 push and J5 pin 10 through R48, 1 kOhm
+    net: LIST_PUSH
+    use: List knob Push
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J5 pin 4 through R48, 1 kOhm; C48 not fitted
     status: used
   - pin: 37
     name: GPIO26
     function: GPIO 26
-    net: BTN_SELECT
-    use: SELECT
-    source: BOARD_SUPPORT.md Pins, input example
-    connects: SW5 and J5 pin 6 through R44, 1 kOhm
+    net: VOL_B
+    use: Volume wheel B
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J10 pin 3 through R47, 1 kOhm, C47
     status: used
   - pin: 38
     name: GPIO20
@@ -350,4 +353,55 @@ pins:
     use: HOLO_PWR
     source: BOARD_SUPPORT.md Pins, holotape slot row
     connects: Holotape supply switch: R65 to the Q5 base; R64 pull-down
+    status: used
+expander: U6
+expander_address: 0x20
+expander_pins:
+  - bit: 0
+    net: MODE_0
+    use: Mode selector Position 0, STAT
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J11 pin 2, RN1 pull-up
+    status: used
+  - bit: 1
+    net: MODE_1
+    use: Mode selector Position 1, INV
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J11 pin 3, RN1 pull-up
+    status: used
+  - bit: 2
+    net: MODE_2
+    use: Mode selector Position 2, DATA
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J11 pin 4, RN1 pull-up
+    status: used
+  - bit: 3
+    net: MODE_3
+    use: Mode selector Position 3, MAP
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J11 pin 5, RN1 pull-up
+    status: used
+  - bit: 4
+    net: MODE_4
+    use: Mode selector Position 4, RADIO
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J11 pin 6, RN1 pull-up
+    status: used
+  - bit: 5
+    net: BTN_LIGHT
+    use: Flashlight button Press
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J12 pin 1, RN1 pull-up
+    status: used
+  - bit: 6
+    net: BTN_POWER
+    use: Power button Press
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: J12 pin 3, RN1 pull-up
+    status: used
+  - bit: 7
+    net: XP7
+    use: Spare
+    source: BOARD_SUPPORT.md Pip-Boy controls
+    connects: TP12, RN1 pull-up
     status: used

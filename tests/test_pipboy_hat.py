@@ -4,7 +4,8 @@ The tests read the netlist that `kicad-cli sch export netlist` writes from the
 committed schematic, and compare it with pipboy-hat/spec/SPEC.md: the BOM,
 every signal net that reaches the Pi, the 5 V input path, the rails, the
 backlight switch, the clock's battery jumper, the unfitted pull-ups, the
-display socket's pin order, the serial header and the holotape slot.
+display socket's pin order, the serial header, the holotape slot and the
+controls with their port expander.
 
 Parts that stay off the board, the display module DS1 and the speaker LS1,
 are not in the netlist. The tests read them from the schematic files.
@@ -42,18 +43,32 @@ SCH = os.path.join(BOARD, "kicad", "pipboy-hat.kicad_sch")
 VALUE_PREFIXES = ("R", "RV", "C", "U", "Q", "D", "DS", "F", "Y", "BT", "M", "LS")
 OFF_BOARD = {"DS1", "LS1"}
 
-# (Pi-side net, J1 pin, series resistor, capacitor, switch and its pin, J5 pin), spec section 4.4.
+# (Pi-side net, J1 pin, series resistor, capacitor, its value, fitted, header and its pin), spec section 3.
 INPUTS = [
-    ("BTN_UP", "29", "R40", "C40", ("SW1", "1"), "2"),
-    ("BTN_DOWN", "31", "R41", "C41", ("SW2", "1"), "3"),
-    ("BTN_LEFT", "11", "R42", "C42", ("SW3", "1"), "4"),
-    ("BTN_RIGHT", "15", "R43", "C43", ("SW4", "1"), "5"),
-    ("BTN_SELECT", "37", "R44", "C44", ("SW5", "1"), "6"),
-    ("BTN_BACK", "13", "R45", "C45", ("SW6", "1"), "7"),
-    ("DIAL_A", "16", "R46", "C47", ("SW7", "A"), "8"),
-    ("DIAL_B", "18", "R47", "C48", ("SW7", "B"), "9"),
-    ("DIAL_PUSH", "36", "R48", "C46", ("SW7", "S1"), "10"),
+    ("LIST_A", "16", "R40", "C40", "10n", True, ("J5", "1")),
+    ("LIST_B", "18", "R41", "C41", "10n", True, ("J5", "3")),
+    ("SUB_A", "11", "R42", "C42", "10n", True, ("J8", "1")),
+    ("SUB_B", "13", "R43", "C43", "10n", True, ("J8", "3")),
+    ("TUNE_A", "29", "R44", "C44", "10n", True, ("J9", "1")),
+    ("TUNE_B", "31", "R45", "C45", "10n", True, ("J9", "3")),
+    ("VOL_A", "15", "R46", "C46", "10n", True, ("J10", "1")),
+    ("VOL_B", "37", "R47", "C47", "10n", True, ("J10", "3")),
+    ("LIST_PUSH", "36", "R48", "C48", "100n", False, ("J5", "4")),
 ]
+
+# Expander bit: (U6 pin, net, header pin or test point, RN1 pin).
+EXPANDER = [
+    (4, "MODE_0", ("J11", "2"), "2"),
+    (5, "MODE_1", ("J11", "3"), "3"),
+    (6, "MODE_2", ("J11", "4"), "4"),
+    (7, "MODE_3", ("J11", "5"), "5"),
+    (9, "MODE_4", ("J11", "6"), "6"),
+    (10, "BTN_LIGHT", ("J12", "1"), "7"),
+    (11, "BTN_POWER", ("J12", "3"), "8"),
+    (12, "XP7", ("TP12", "1"), "9"),
+]
+U6_PINS = {"1": "A0", "2": "A1", "3": "A2", "4": "P0", "5": "P1", "6": "P2", "7": "P3", "8": "GND",
+           "9": "P4", "10": "P5", "11": "P6", "12": "P7", "13": "~{INT}", "14": "SCL", "15": "SDA", "16": "VDD"}
 
 # Every other net that reaches a Pi signal pin, with its exact pin set.
 PI_NETS = {
@@ -72,8 +87,8 @@ PI_NETS = {
     "AUDIO_PWM": {("J1", "12"), ("R30", "1")},
     "UART_TX": {("J1", "8"), ("J4", "5")},
     "UART_RX": {("J1", "10"), ("J4", "4")},
-    "I2C_SDA": {("J1", "3"), ("U1", "5"), ("R10", "2"), ("TP4", "1")},
-    "I2C_SCL": {("J1", "5"), ("U1", "6"), ("R11", "2"), ("TP5", "1")},
+    "I2C_SDA": {("J1", "3"), ("U1", "5"), ("R10", "2"), ("TP4", "1"), ("U6", "15")},
+    "I2C_SCL": {("J1", "5"), ("U1", "6"), ("R11", "2"), ("TP5", "1"), ("U6", "14")},
     "ID_SD": {("J1", "27"), ("U2", "5"), ("R12", "2")},
     "ID_SC": {("J1", "28"), ("U2", "6"), ("R13", "2")},
 }
@@ -275,15 +290,64 @@ def test_every_board_part_has_a_footprint_and_only_ds1_and_ls1_stay_off():
 # Signal nets that reach the Pi
 
 
-def test_each_key_and_dial_line_reaches_its_pin_resistor_and_capacitor():
-    for net, pin, rs, cs, (sw, swpin), j5 in INPUTS:
+def test_each_control_line_reaches_its_pin_resistor_capacitor_and_header():
+    comps = parts()
+    for net, pin, rs, cs, cval, fitted, hdr in INPUTS:
         assert nodes(net) == {("J1", pin), (rs, "1"), (cs, "1")}, net
-        assert nodes(f"{net}_SW") == {(rs, "2"), (sw, swpin), ("J5", j5)}, f"{net}_SW"
+        assert nodes(f"{net}_SW") == {(rs, "2"), hdr}, f"{net}_SW"
         assert net_of(cs, "2") == "GND", f"{cs} to GND"
-        if sw != "SW7":
-            assert net_of(sw, "2") == "GND", f"{sw} to GND"
-    assert net_of("SW7", "C") == "GND" and net_of("SW7", "S2") == "GND"
-    assert net_of("J5", "1") == "GND" and net_of("J5", "11") == "GND"
+        assert comps[rs].value == "1k" and not comps[rs].dnp, rs
+        assert comps[cs].value == cval, f"{cs}: {comps[cs].value}"
+        assert comps[cs].dnp == (not fitted), f"{cs}: dnp={comps[cs].dnp}"
+
+
+def test_control_headers_carry_ground():
+    for ref, pin in (("J5", "2"), ("J5", "5"), ("J8", "2"), ("J9", "2"), ("J10", "2"), ("J11", "1"),
+                     ("J12", "2"), ("J12", "4")):
+        assert net_of(ref, pin) == "GND", f"{ref} pin {pin} on {net_of(ref, pin)}"
+
+
+def test_expander_part_and_pins_by_number():
+    u6 = parts()["U6"]
+    assert (u6.value, u6.footprint) == ("TCA9554DWR", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm")
+    assert u6.part == "Interface_Expansion:TCA9554DW", u6.part
+    assert pin_names("U6") == U6_PINS, pin_names("U6")
+    for pin, net in (("8", "GND"), ("16", "+3V3"), ("14", "I2C_SCL"), ("15", "I2C_SDA"), ("13", "XINT")):
+        assert short(net_of("U6", pin)) == net, f"U6 pin {pin} on {net_of('U6', pin)}, want {net}"
+    for pin, net, _, _ in EXPANDER:
+        assert short(net_of("U6", str(pin))) == net, f"U6 pin {pin} on {net_of('U6', str(pin))}, want {net}"
+    c49 = parts()["C49"]
+    assert c49.value == "100n" and not c49.dnp
+    assert net_of("C49", "1") == "+3V3" and net_of("C49", "2") == "GND"
+
+
+def test_expander_address_is_0x20():
+    for pin in ("1", "2", "3"):
+        assert net_of("U6", pin) == "GND", f"U6 pin {pin} on {net_of('U6', pin)}"
+
+
+def test_expander_lines_carry_only_their_parts():
+    for pin, net, other, rn in EXPANDER:
+        assert nodes(net) == {("U6", str(pin)), ("RN1", rn), other}, net
+
+
+def test_expander_pull_ups_are_fitted():
+    rn1 = parts()["RN1"]
+    assert not rn1.dnp and rn1.value == "10k x 8, bussed"
+    assert rn1.footprint == "Resistor_THT:R_Array_SIP9" and rn1.part == "Device:R_Network08"
+    assert net_of("RN1", "1") == "+3V3"
+
+
+def test_expander_interrupt_reaches_no_pi_pin():
+    assert nodes("XINT") == {("U6", "13"), ("TP11", "1"), ("R49", "2")}
+    r49 = parts()["R49"]
+    assert r49.value == "10k" and r49.dnp
+    assert net_of("R49", "1") == "+3V3"
+
+
+def test_no_expander_line_reaches_a_pi_pin():
+    for net in [row[1] for row in EXPANDER] + ["XINT"]:
+        assert not any(ref == "J1" for ref, _ in nodes(net)), net
 
 
 def test_display_backlight_audio_serial_and_i2c_nets():
@@ -356,7 +420,7 @@ def test_rails_carry_only_the_stated_parts():
                              ("U2", "8"), ("C11", "1"), ("R10", "1"), ("R11", "1"), ("R12", "1"), ("R13", "1"),
                              ("R14", "1"), ("R15", "1"), ("TP1", "1"),
                              ("R53", "1"), ("R58", "1"), ("R59", "1"), ("R70", "1"), ("U5", "5"),
-                             ("C56", "1")}
+                             ("C56", "1"), ("U6", "16"), ("C49", "1"), ("RN1", "1"), ("R49", "1")}
 
 
 # ---------------------------------------------------------------------------

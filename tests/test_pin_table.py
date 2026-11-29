@@ -75,11 +75,14 @@ def test_pipboy_changed_pin_fails_the_check(tmp_path):
     assert gpt.main(["--check", str(bad), PB_DOC]) == 1
 
 
-def test_pipboy_map_is_complete_and_ignores_only_the_controls():
+def test_pipboy_map_is_complete_and_ignores_only_the_input_example():
     pm = cp.load_pins(PB_PINS)
     assert pm.header == "pi40" and sorted(e.pin for e in pm.pins) == list(range(1, 41))
-    assert pm.ignore == ["Pip-Boy controls"]
+    assert pm.ignore == ["Input example"]
     assert cp.check_software(pm, {}) == []
+    assert (pm.expander, pm.expander_address) == ("U6", 0x20)
+    assert sorted(x.bit for x in pm.expander_pins) == list(range(8))
+    assert {e.gpio: e.net for e in pm.pins}[23] == "LIST_A"
 
 
 def test_pipboy_against_real_board_support():

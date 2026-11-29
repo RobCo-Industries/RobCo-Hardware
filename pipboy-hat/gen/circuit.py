@@ -30,8 +30,8 @@ SHEETS = [
      "J1 Pi header, bottom side. R10, R11 I2C pull-ups and\nU2 ID EEPROM, not fitted. H1 to H8 holes."),
     ("Display and backlight", "display.kicad_sch", "A4", display.draw, (g(20), g(76)),
      "J2 socket for the DS1 ILI9341 module, R24, C1, C2,\nJP3. Q1, Q2 backlight switch on TFT_BL, R20 on."),
-    ("Keys and dial", "inputs.kicad_sch", "A4", inputs.draw, (g(100), g(76)),
-     "SW1 to SW6 keys, SW7 dial with push, R40 to R48,\nC40 to C48. J5 front panel header, not fitted."),
+    ("Controls", "inputs.kicad_sch", "A4", inputs.draw, (g(100), g(76)),
+     "Encoder headers J5, J8 to J10, R40 to R48, C40 to C48.\nU6 expander at 0x20, RN1, J11 selector, J12 buttons."),
     ("Audio", "audio.kicad_sch", "A4", audio.draw, (g(20), g(100)),
      "AUDIO_PWM filter R30, C30, C31, R31, RV1 ceiling.\nM1 PAM8302A module, J6 speaker header, LS1."),
     ("Clock", "clock.kicad_sch", "A4", clock.draw, (g(100), g(100)),
@@ -65,8 +65,9 @@ def root(s: Schematic) -> None:
            "J3 takes a REGULATED 5 V source only. No USB cable on the Pi while J3 is powered.\n"
            "Spec: pipboy-hat/spec/SPEC.md. Header map: spec/pins.yaml.\n"
            "Cross-sheet nets use global labels: I2C_SDA, I2C_SCL, ID_SD, ID_SC, SPI_SCLK, SPI_MOSI, SPI_MISO,\n"
-           "TFT_CS, TFT_DC, TFT_RESET, TFT_BL, BTN_*, DIAL_A, DIAL_B, DIAL_PUSH, AUDIO_PWM, UART_TX, UART_RX,\n"
-           "HOLO_CS, HOLO_CD, HOLO_WP. Rails use power symbols: +3V3, +5V, GND.", (g(20), g(42)))
+           "TFT_CS, TFT_DC, TFT_RESET, TFT_BL, LIST_A, LIST_B, LIST_PUSH, SUB_A, SUB_B, TUNE_A, TUNE_B,\n"
+           "VOL_A, VOL_B, AUDIO_PWM, UART_TX, UART_RX, HOLO_CS, HOLO_CD, HOLO_WP.\n"
+           "Rails use power symbols: +3V3, +5V, GND.", (g(20), g(42)))
     if PENDING:
         s.text("Not drawn yet: " + ", ".join(PENDING) + ".", (g(20), g(146)), size=2.0)
 
