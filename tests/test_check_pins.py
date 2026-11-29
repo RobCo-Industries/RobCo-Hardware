@@ -283,6 +283,7 @@ INPUTS = """| Input | Pin | Input | Pin |
 | RIGHT | GPIO 22 | Dial push | GPIO 16 |
 | SELECT | GPIO 26 | | |
 """
+ADDRESS_NOTE = "\n- The expander is one PCA9554 at the I2C address `0x20`, driven by `gpiox.h`.\n"
 BIT_USES = ["Mode selector Position 0, STAT", "Mode selector Position 1, INV", "Mode selector Position 2, DATA",
             "Mode selector Position 3, MAP", "Mode selector Position 4, RADIO", "Flashlight button Press",
             "Power button Press", "Spare"]
@@ -290,7 +291,7 @@ BIT_USES = ["Mode selector Position 0, STAT", "Mode selector Position 1, INV", "
 
 def controls_spec(tmp_path, controls=CONTROLS):
     """The fixture file with the controls table added to its Pins section."""
-    text = open(SPEC, encoding="utf-8").read().replace("### SPI display", controls + "\n### SPI display")
+    text = open(SPEC, encoding="utf-8").read().replace("### SPI display", controls + ADDRESS_NOTE + "\n### SPI display")
     path = tmp_path / "board_support.md"
     path.write_text(text, encoding="utf-8")
     return str(path)
@@ -440,7 +441,7 @@ def test_either_wiring_name_needs_its_table(tmp_path):
     full_inputs = open(SPEC, encoding="utf-8").read().replace(
         "| SELECT | GPIO 26 | | |", "| SELECT | GPIO 26 | Dial A | GPIO 23 |")
     spec_path = tmp_path / "board_support.md"
-    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + "\n### SPI display"), encoding="utf-8")
+    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + ADDRESS_NOTE + "\n### SPI display"), encoding="utf-8")
     spec = str(spec_path)
     # Input example wiring, controls ignored: 'List knob A' is wrong.
     text = expander_yaml(pi40_yaml(change={16: ("GPIO23", "List knob A")}).replace(
@@ -460,7 +461,7 @@ def test_a_board_takes_one_wiring(tmp_path):
     full_inputs = open(SPEC, encoding="utf-8").read().replace(
         "| SELECT | GPIO 26 | | |", "| SELECT | GPIO 26 | Dial A | GPIO 23 |")
     spec_path = tmp_path / "board_support.md"
-    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + "\n### SPI display"), encoding="utf-8")
+    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + ADDRESS_NOTE + "\n### SPI display"), encoding="utf-8")
     spec = str(spec_path)
     # GPIO 5 from the controls, GPIO 23 from the input example: neither wiring.
     mixed = expander_yaml(pi40_yaml(change={29: ("GPIO5", "Radio tuner A"), 16: ("GPIO23", "Dial A")}))
@@ -562,6 +563,38 @@ def test_expander_address_follows_the_part(tmp_path):
     assert (code, [p.text for p in problems]) == (cp.WRONG_ADDRESS, ["U6: address pins give 0x38, pins.yaml says 0x20"])
 
 
+def test_expander_address_follows_the_software(tmp_path):
+    spec = controls_spec(tmp_path)
+    assert cp.parse_controls_address(open(spec, encoding="utf-8").read()) == 0x20
+    takes = expander_yaml(toy_yaml().replace("header: generic", "header: generic\nignore_sources: [Input example, SPI display]"),
+                          address="0x21")
+    path = tmp_path / "x.net"
+    path.write_text(exp_netlist(straps=("+3V3", "GND", "GND")), encoding="utf-8")
+    code, problems = run(tmp_path, takes, net=str(path), spec=spec)
+    assert (code, [p.text for p in problems]) == (cp.WRONG_ADDRESS, [
+        "U6: pins.yaml says 0x21, the software (Pip-Boy controls) uses 0x20"])
+    # A board that ignores the controls keeps its own address.
+    skips = takes.replace("SPI display]", "SPI display, Pip-Boy controls]")
+    assert run(tmp_path, skips, net=str(path), spec=spec) == (cp.OK, [])
+
+
+def test_controls_without_an_address_are_refused(tmp_path):
+    spec = controls_spec(tmp_path)
+    text = open(spec, encoding="utf-8").read().replace("I2C address `0x20`", "address 0x20")
+    with pytest.raises(cp.InputError) as err:
+        cp.parse_controls_address(text)
+    assert "I2C address" in str(err.value)
+    open(spec, "w", encoding="utf-8").write(text)
+    pins = tmp_path / "pins.yaml"
+    pins.write_text(expander_yaml(controls_pi40()), encoding="utf-8")
+    assert cp.main(["--pins", str(pins), "--board-support", spec]) == cp.USAGE
+    # The address of another section does not count.
+    elsewhere = text.replace("# Board support (test fixture)", "# Board support (test fixture)\n\nI2C address `0x20`.")
+    with pytest.raises(cp.InputError):
+        cp.parse_controls_address(elsewhere)
+    assert cp.parse_controls_address(open(SPEC, encoding="utf-8").read()) is None
+
+
 def test_expander_of_an_unknown_part_fails(tmp_path):
     text = expander_yaml(toy_yaml())
     other = exp_netlist().replace('(value "PCA9554")', '(value "MCP23008")')
@@ -588,6 +621,7 @@ def test_real_board_support_has_the_controls():
     text = open(REAL_SPEC, encoding="utf-8").read()
     assert ("List knob A", "Pip-Boy controls") in cp.parse_board_support(text)[23]
     assert cp.parse_expander_uses(text)[5] == [("Flashlight button Press", "Pip-Boy controls")]
+    assert cp.parse_controls_address(text) == 0x20
 
 
 def test_toy2_expander_against_its_netlist(tmp_path):

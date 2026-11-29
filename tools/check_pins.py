@@ -24,7 +24,9 @@ use in `pins.yaml`. The section holds these tables, each with a source name:
 as `Input example` skips the whole table, and `Input example:GPIO16` skips that
 table for GPIO 16 only. On a `pi40` header, every such GPIO and expander bit
 must be present, and each pin name must match the Raspberry Pi pin at that
-number. When BOARD_SUPPORT.md has both the input example and the Pip-Boy
+number. The section of the controls table names the expander's address, as in
+"I2C address `0x20`". A board that takes the controls wiring must give its
+expander that address. When BOARD_SUPPORT.md has both the input example and the Pip-Boy
 controls, a board must ignore one of the two tables, or both.
 
 `pins.yaml` may describe one expander with three keys, all three or none:
@@ -44,7 +46,9 @@ Exit codes. With several kinds of difference, the lowest code wins.
     12  pins.yaml gives a GPIO or expander bit another use than the software
     13  a GPIO or expander bit the software uses is missing from a pi40 pins.yaml
     14  a pin name does not match the Raspberry Pi pin at that number
-    15  the expander's address pins do not give its address
+    15  the expander's address pins do not give its address, or a board that
+        takes the controls wiring puts its expander at another address than
+        the software
     16  two lines share one net, or an expander line sits on a rail
 
 Runs on Python 3.9 or later, with the standard library only.
@@ -403,6 +407,37 @@ def parse_expander_uses(text: str) -> ExpanderUse:
     return out
 
 
+def parse_controls_address(text: str) -> Optional[int]:
+    """The expander address of the controls section, or None without expander bits.
+
+    The section runs from the heading above the controls table to the next
+    heading. It names the address as 'I2C address `0x20`'.
+    """
+    lines = text.splitlines()
+    try:
+        start = next(i for i, ln in enumerate(lines) if ln.strip() == "## Pins")
+    except StopIteration:
+        raise InputError("BOARD_SUPPORT.md has no '## Pins' section")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    for i in range(start, end):
+        if not lines[i].strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+        if not _is_controls(cells):
+            continue
+        rows = _tables(lines[i:end])[0]
+        if not _controls(rows)[1]:
+            return None
+        top = next(k for k in range(i, start - 1, -1) if lines[k].startswith("#"))
+        bottom = next((k for k in range(i, end) if lines[k].startswith("#")), end)
+        m = re.search(r"I2C address\s+`0[xX]([0-9a-fA-F]+)`", "\n".join(lines[top:bottom]))
+        if not m:
+            raise InputError(f"{CONTROLS}: the section has controls on expander bits "
+                             "and no sentence with 'I2C address `0x..`'")
+        return int(m.group(1), 16)
+    return None
+
+
 def parse_board_support(text: str) -> SoftwareUse:
     tables = _pins_tables(text)
     uses: SoftwareUse = {}
@@ -574,6 +609,14 @@ def check_software(pm: PinMap, uses: SoftwareUse, expander_uses: Optional[Expand
     return problems
 
 
+def check_controls_address(pm: PinMap, address: Optional[int]) -> List[Problem]:
+    """A board that takes the controls wiring puts its expander at the software's address."""
+    if address is None or not pm.expander or CONTROLS in pm.ignore or pm.expander_address == address:
+        return []
+    return [Problem(WRONG_ADDRESS, f"{pm.expander}: pins.yaml says 0x{pm.expander_address or 0:02X}, "
+                                   f"the software ({CONTROLS}) uses 0x{address:02X}")]
+
+
 def check_wiring_choice(pm: PinMap, uses: SoftwareUse) -> None:
     """Raise InputError when a board could mix the input example and the controls.
 
@@ -619,6 +662,7 @@ def run(pins: str, net: Optional[str], board_support: Optional[str]) -> Tuple[in
         uses = parse_board_support(text)
         check_wiring_choice(pm, uses)
         problems += check_software(pm, uses, parse_expander_uses(text))
+        problems += check_controls_address(pm, parse_controls_address(text))
     code = min((p.code for p in problems), default=OK)
     return code, problems
 
