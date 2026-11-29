@@ -308,7 +308,7 @@ Height of the stack, from the bottom of the Pi to the top of the glass, all assu
 
 A low-profile header pair or a Pi soldered straight to the board would save about 8 mm. That is an owner choice with the case.
 
-Rotation: the software default is 90, landscape, 320 by 240. If the picture comes out upside down with the module mounted, set `tft_rotation = 270`. If colours swap red and blue, flip `tft_bgr`. Bring-up step 15 checks both.
+Rotation: the software default is 90, landscape, 320 by 240. If the picture comes out upside down with the module mounted, set `tft_rotation = 270`. If colours swap red and blue, flip `tft_bgr`. Bring-up step 17 checks both.
 
 ### 4.2 Backlight
 
@@ -1364,7 +1364,7 @@ Every assumption in this spec, to check before the schematic step or at bring-up
 - 2.8 inch active area about 57.6 by 43.2 mm: to verify.
 - Header heights: 8.5 mm female, 11 mm board spacing: assumed.
 - Stack height about 31 mm: assumed.
-- Rotation 90 and BGR for the usual module: assumed, checked in bring-up step 15.
+- Rotation 90 and BGR for the usual module: assumed, checked in bring-up step 17.
 - BC327-25 gain 160 or more at 100 mA, saturation about 0.2 V at 100 mA and 5 mA base current, base-emitter drop 0.8 V: from memory, to verify.
 - 2N3904 gain 100 or more at 10 mA: from memory, to verify.
 - TO-92 pin orders of Q1 and Q2: check the parts.
@@ -1377,7 +1377,7 @@ Every assumption in this spec, to check before the schematic step or at bring-up
 - Pip-OS support for the Zero 2 W: not stated in Pip-OS `HARDWARE.md`.
 - The Zero's USB power port and header 5 V on one rail, with no diode: typical, check the Zero schematic.
 - The Zero has no 4.63 V undervoltage monitor, and it runs down to about 4.3 V on `+5V`: from memory and assumed, to verify.
-- `+5V` at worst 4.43 V from a bank at 4.75 V: cable 0.2 Ohm assumed, F1 0.07 Ohm to 0.22 Ohm and warm figure, Q3 0.1 Ohm hot. Checked in bring-up step 20.
+- `+5V` at worst 4.43 V from a bank at 4.75 V: cable 0.2 Ohm assumed, F1 0.07 Ohm to 0.22 Ohm and warm figure, Q3 0.1 Ohm hot. Checked in bring-up step 22.
 - Zero USB data port VBUS tied to the 5 V rail: from memory, to verify.
 - Q3 examples AO3401A and DMG2305UX, their ratings and SOT-23 pin order: from memory, to verify.
 - 1N5234B as a 6.2 V, 500 mW zener with a few uA of leakage at 5.25 V: from memory, to verify.
@@ -1389,7 +1389,7 @@ Every assumption in this spec, to check before the schematic step or at bring-up
 - PAM8302A module pinout, SD pulled high on the module, efficiency 85 %, idle current 4 mA, absolute maximum about 6 V, lowest supply about 2 V, bridge output: typical, check the module and chip data sheet.
 - PAM8302A package not hand-solderable: typical, check.
 - Filtered PWM level at most 1.65 V peak after C31, from the 3.3 V swing: to verify at bring-up.
-- PAM8302A module gain about 24 dB and input impedance about 10 kOhm, which set R31 = 33 kOhm and the RV1 working point between 30 % and 50 %: the gain from memory, Zin taken as 10 kOhm to 100 kOhm, both to verify at step 18.
+- PAM8302A module gain about 24 dB and input impedance about 10 kOhm, which set R31 = 33 kOhm and the RV1 working point between 30 % and 50 %: the gain from memory, Zin taken as 10 kOhm to 100 kOhm, both to verify at step 20.
 - DS1338 pinout, 6 pF crystal with no capacitors, VBAT grounded with no cell, battery current under 1 uA: typical, check.
 - CR1220 capacity about 35 mAh and holder size: typical, check.
 - HAT EEPROM pull-ups 3.9 kOhm and WP pull-up 1 kOhm: from memory of the HAT design guide, check it.
