@@ -449,6 +449,36 @@ def test_either_wiring_name_needs_its_table(tmp_path):
     assert problems[0].text == "GPIO23 (pin 16): the software uses it as 'List knob A', pins.yaml says 'Dial A'"
 
 
+
+def test_a_board_takes_one_wiring(tmp_path):
+    full_inputs = open(SPEC, encoding="utf-8").read().replace(
+        "| SELECT | GPIO 26 | | |", "| SELECT | GPIO 26 | Dial A | GPIO 23 |")
+    spec_path = tmp_path / "board_support.md"
+    spec_path.write_text(full_inputs.replace("### SPI display", CONTROLS + "\n### SPI display"), encoding="utf-8")
+    spec = str(spec_path)
+    # GPIO 5 from the controls, GPIO 23 from the input example: neither wiring.
+    mixed = expander_yaml(pi40_yaml(change={29: ("GPIO5", "Radio tuner A"), 16: ("GPIO23", "Dial A")}))
+    path = tmp_path / "pins.yaml"
+    path.write_text(mixed, encoding="utf-8")
+    with pytest.raises(cp.InputError) as err:
+        cp.run(str(path), None, spec)
+    for needle in ("Input example", "Pip-Boy controls", "ignore_sources"):
+        assert needle in str(err.value)
+    assert cp.main(["--pins", str(path), "--board-support", spec]) == cp.USAGE
+    # With one wiring chosen, the other half of the mix is a wrong use.
+    code, problems = run(tmp_path, mixed.replace("header: pi40", "header: pi40\nignore_sources: [Input example]"),
+                         spec=spec)
+    assert code == cp.WRONG_USE
+    # Neither table ignored on a map that has no control use at all.
+    path.write_text(pi40_yaml(), encoding="utf-8")
+    assert cp.main(["--pins", str(path), "--board-support", spec]) == cp.USAGE
+    # Both ignored is a board that follows neither wiring.
+    both = pi40_yaml().replace("header: pi40", "header: pi40\nignore_sources: [Input example, Pip-Boy controls]")
+    assert run(tmp_path, both, spec=spec)[0] != cp.USAGE
+    # Without a controls table, nothing to choose.
+    assert run(tmp_path, pi40_yaml(), spec=SPEC) == (cp.OK, [])
+
+
 EXP_NET_HEAD = """(export (version "E")
   (components
     (comp (ref "J1") (value "h"))

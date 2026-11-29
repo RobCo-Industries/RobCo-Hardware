@@ -23,7 +23,8 @@ use in `pins.yaml`. The section holds these tables, each with a source name:
 as `Input example` skips the whole table, and `Input example:GPIO16` skips that
 table for GPIO 16 only. On a `pi40` header, every such GPIO and expander bit
 must be present, and each pin name must match the Raspberry Pi pin at that
-number.
+number. When BOARD_SUPPORT.md has both the input example and the Pip-Boy
+controls, a board must ignore one of the two tables, or both.
 
 `pins.yaml` may describe one expander with three keys, all three or none:
 `expander`, the chip's reference, `expander_address`, its 7-bit I2C address,
@@ -567,6 +568,19 @@ def check_software(pm: PinMap, uses: SoftwareUse, expander_uses: Optional[Expand
     return problems
 
 
+def check_wiring_choice(pm: PinMap, uses: SoftwareUse) -> None:
+    """Raise InputError when a board could mix the input example and the controls.
+
+    The two tables give the same GPIOs two uses. A board carries one wiring, so
+    it ignores the other table, or both.
+    """
+    sources = {s for v in uses.values() for _, s in v}
+    pair = ("Input example", CONTROLS)
+    if all(s in sources for s in pair) and not any(s in pm.ignore for s in pair):
+        raise InputError(f"{pm.board}: BOARD_SUPPORT.md has both '{pair[0]}' and '{pair[1]}'. "
+                         "A board carries one wiring: list the other in ignore_sources, or both.")
+
+
 def check_shared_nets(pm: PinMap) -> List[Problem]:
     """Each header GPIO and each expander line has a net of its own."""
     problems: List[Problem] = []
@@ -596,7 +610,9 @@ def run(pins: str, net: Optional[str], board_support: Optional[str]) -> Tuple[in
     if board_support:
         with open(board_support, encoding="utf-8") as fh:
             text = fh.read()
-        problems += check_software(pm, parse_board_support(text), parse_expander_uses(text))
+        uses = parse_board_support(text)
+        check_wiring_choice(pm, uses)
+        problems += check_software(pm, uses, parse_expander_uses(text))
     code = min((p.code for p in problems), default=OK)
     return code, problems
 
