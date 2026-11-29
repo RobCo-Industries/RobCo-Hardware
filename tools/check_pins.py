@@ -227,10 +227,20 @@ def load_pins(path: str) -> PinMap:
 
 
 def _load_expander(path: str, data: dict, pm: PinMap) -> None:
+    parsed = parse_expander(path, data)
+    if parsed:
+        pm.expander, pm.expander_address, pm.expander_pins = parsed
+
+
+def parse_expander(path: str, data: dict) -> Optional[Tuple[str, int, List[ExpanderEntry]]]:
+    """The expander keys of a parsed pins.yaml: (reference, address, entries), or None.
+
+    Raise InputError for bad keys, such as a bit out of 0 to 7.
+    """
     keys = ("expander", "expander_address", "expander_pins")
     have = [k for k in keys if k in data]
     if not have:
-        return
+        return None
     if len(have) != len(keys):
         missing = ", ".join(k for k in keys if k not in data)
         raise InputError(f"{path}: the expander needs all three keys, missing {missing}")
@@ -257,7 +267,7 @@ def _load_expander(path: str, data: dict, pm: PinMap) -> None:
             raise InputError(f"{path}: expander bit {bit} is listed twice")
         seen.add(bit)
         entries.append(ExpanderEntry(bit, str(item["net"]), str(item["use"]), str(item.get("source", ""))))
-    pm.expander, pm.expander_address, pm.expander_pins = ref, address, entries
+    return ref, address, entries
 
 
 # ---------------------------------------------------------------------------

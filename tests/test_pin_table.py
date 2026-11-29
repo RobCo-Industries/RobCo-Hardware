@@ -122,3 +122,13 @@ def test_expander_table_needs_block_and_markers(tmp_path, capsys):
     for args in (["--check", PINS, str(doc)], [PINS, str(doc)]):
         assert gpt.main(args) == 2
         assert "no expander" in capsys.readouterr().err
+
+
+def test_expander_bit_out_of_range_is_bad_input(tmp_path, capsys):
+    pins = tmp_path / "pins.yaml"
+    pins.write_text(open(TOY2_PINS, encoding="utf-8").read().replace("bit: 7", "bit: 8"), encoding="utf-8")
+    doc = tmp_path / "doc.md"
+    doc.write_text("<!-- pin-table:start -->\n<!-- pin-table:end -->\n" + EXP_MARKERS, encoding="utf-8")
+    for args in (["--check", str(pins), str(doc)], [str(pins), str(doc)]):
+        assert gpt.main(args) == 2
+        assert "expander bit '8' is not 0 to 7" in capsys.readouterr().err

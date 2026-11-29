@@ -15,7 +15,8 @@ expander's port bits between two more marker lines:
     <!-- expander-table:end -->
 
 A map with an expander needs these markers, and the markers need a map with
-an expander. Either half alone is bad input.
+an expander. Either half alone is bad input, and so are expander keys that
+tools/check_pins.py refuses, such as a bit out of 0 to 7.
 
 Without `--check` the script rewrites DOC. With `--check` it changes nothing
 and exits 1 when the table in DOC differs from the generated one.
@@ -34,7 +35,7 @@ from typing import List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from check_pins import EXPANDER_PORT_PINS, InputError, parse_pins_yaml  # noqa: E402
+from check_pins import EXPANDER_PORT_PINS, InputError, parse_expander, parse_pins_yaml  # noqa: E402
 
 START = "<!-- pin-table:start -->"
 END = "<!-- pin-table:end -->"
@@ -65,6 +66,7 @@ def expander_table(pins_text: str) -> Optional[str]:
     data = parse_pins_yaml(pins_text)
     if "expander" not in data:
         return None
+    parse_expander("pins.yaml", data)  # refuses bad expander keys, such as a bit out of 0 to 7
     rows = [
         "| Bit | Chip pin | Net | Software use (source) | This board connects | Status |",
         "|---|---|---|---|---|---|",
