@@ -381,6 +381,12 @@ def test_control_table_refuses_a_pin_named_twice(tmp_path):
             "Expander bit 8")
 
 
+
+def test_control_table_refuses_a_position_named_twice(tmp_path):
+    refused(tmp_path, CONTROLS.replace("| Spare | | Expander bit 7 |", "| Mode selector | Position 0, X | GPIO 9 |"),
+            "names Position 0 twice")
+
+
 def test_expander_keys_come_together(tmp_path):
     full = expander_yaml(toy_yaml())
     path = tmp_path / "pins.yaml"

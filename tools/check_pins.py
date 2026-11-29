@@ -18,7 +18,8 @@ use in `pins.yaml`. The section holds these tables, each with a source name:
 - the controls, `Pip-Boy controls`, with the header `Control | Signal | Pin`.
   A use reads `<Control> <Signal>`. A row on `Expander bit n` names a bit of
   the I2C expander. The checker refuses a table with half an encoder, a
-  selector whose positions skip a number or a bit, or a pin named twice.
+  selector whose positions skip a number or a bit, a position or a pin named
+  twice.
 `ignore_sources` in `pins.yaml` lists source tables to skip: a table name such
 as `Input example` skips the whole table, and `Input example:GPIO16` skips that
 table for GPIO 16 only. On a `pi40` header, every such GPIO and expander bit
@@ -371,7 +372,12 @@ def _controls(table: List[List[str]]) -> Tuple[List[Tuple[int, str]], Dict[int, 
             raise InputError(f"{CONTROLS}: control '{control}' has signal {have} and no signal {lack}. "
                              "An encoder needs both.")
     for control, rows in positions.items():
-        rows = sorted(rows)
+        named: Dict[int, str] = {}
+        for num, _, where in rows:
+            if num in named:
+                raise InputError(f"{where}: '{control}' names Position {num} twice")
+            named[num] = where
+        rows = sorted(rows, key=lambda r: r[0])
         first_bit = rows[0][1]
         for k, (num, bit, where) in enumerate(rows):
             if num != k:
