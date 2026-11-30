@@ -5,11 +5,12 @@
 #
 # Commands:
 #   gen     regenerate the KiCad files of the board from <board>/gen/
-#   check   regen-diff, ERC, pin check, DRC; fails on any difference or violation
+#   check   regen-diff, ERC, pin check, key check, DRC; fails on any difference or violation
 #   regen   only the "regenerated files equal committed files" check
 #   erc     only ERC
 #   pins    only the pin check
 #   pintable  only the check that the pin table in spec/SPEC.md matches pins.yaml
+#   keys    only the key check of spec/keys.yaml, on a board that has a key map
 #   nettest the board's netlist tests, the file NETTEST in board.env names
 #   drc     only DRC
 #   docs    schematic PDF and SVG, netlist, BOM
@@ -29,6 +30,9 @@
 #                        Unset, the script looks for a RobCo-Core clone next to
 #                        this repository, then two levels up, which finds it
 #                        from a worktree under .worktrees/.
+#   ROBCO_KBD_LAYOUT     path to RobCo-Core src/lib/kbd_terminal.c, or "skip".
+#                        Unset, the script looks for it as for BOARD_SUPPORT.md.
+#                        Only a board with spec/keys.yaml needs it.
 #   KICAD10_SYMBOL_DIR, KICAD10_FOOTPRINT_DIR, KICAD10_3DMODEL_DIR
 #                        stock library folders; found from known places if unset
 #
@@ -193,6 +197,28 @@ cmd_pintable() {
   "$KICAD_PY" "$REPO/tools/gen_pin_table.py" --check "$BDIR/spec/pins.yaml" "$doc"
 }
 
+# The key map in spec/keys.yaml against the library's layout table.
+cmd_keys() {
+  local keys="$BDIR/spec/keys.yaml" layout
+  if [ ! -f "$keys" ]; then
+    say "no key map in $BOARD/spec/keys.yaml: key check skipped"
+    return 0
+  fi
+  layout="${ROBCO_KBD_LAYOUT:-}"
+  if [ -z "$layout" ]; then
+    layout="$(first_existing "$REPO/../RobCo-Core/src/lib/kbd_terminal.c" \
+      "$REPO/../../RobCo-Core/src/lib/kbd_terminal.c" || echo "")"
+  fi
+  if [ "$layout" = skip ]; then
+    say "key check against the library's layout skipped: ROBCO_KBD_LAYOUT=skip"
+    "$KICAD_PY" "$REPO/tools/check_keys.py" --keys "$keys"
+  elif [ -n "$layout" ]; then
+    "$KICAD_PY" "$REPO/tools/check_keys.py" --keys "$keys" --layout "$layout"
+  else
+    die "kbd_terminal.c not found: set ROBCO_KBD_LAYOUT to its path, or to skip"
+  fi
+}
+
 # Netlist tests of a board, named by NETTEST in board.env, run on the exported netlist.
 cmd_nettest() {
   [ -n "$NETTEST" ] || { say "no netlist tests for $BOARD"; return 0; }
@@ -230,6 +256,7 @@ cmd_check() {
   fi
   cmd_pins
   cmd_pintable
+  cmd_keys
   cmd_pictcheck
   cmd_nettest
   cmd_drc
@@ -321,6 +348,7 @@ case "$CMD" in
   erc) cmd_erc ;;
   pins) cmd_pins ;;
   pintable) cmd_pintable ;;
+  keys) cmd_keys ;;
   nettest) cmd_nettest ;;
   drc) cmd_drc ;;
   check) cmd_check ;;
@@ -331,5 +359,5 @@ case "$CMD" in
   fab) cmd_fab ;;
   out) cmd_docs; cmd_render; cmd_fab ;;
   test) cmd_test ;;
-  *) sed -n '2,45p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,49p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

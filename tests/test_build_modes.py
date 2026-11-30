@@ -13,6 +13,7 @@ import sys
 import pytest
 
 from conftest import FIXTURES, ROOT
+from test_check_keys import FOUR, keys_text, lib_text, replace
 
 BUILD = os.path.join(ROOT, "tools", "build.sh")
 
@@ -64,7 +65,7 @@ def board(tmp_path):
     return tmp_path
 
 
-def _run(tmp, *args):
+def _run(tmp, *args, **extra):
     env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": str(tmp),
@@ -76,6 +77,7 @@ def _run(tmp, *args):
         "FAKE_NET": os.path.join(FIXTURES, "toy.net"),
         "KICAD10_3DMODEL_DIR": str(tmp),
     }
+    env.update(extra)
     r = subprocess.run(["bash", BUILD, *args, "b"], env=env, capture_output=True, text=True)
     shutil.rmtree(os.path.join(ROOT, "build", "b"), ignore_errors=True)
     return r
@@ -146,13 +148,13 @@ def _copy_build(tmp):
     return repo
 
 
-def _run_copy(tmp, repo, **extra):
+def _run_copy(tmp, repo, cmd="pins", **extra):
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(tmp),
            "ROBCO_BOARD_DIR": str(tmp / "b"), "KICAD_PY": str(tmp / "py"),
            "KICAD_CLI": str(tmp / "no-cli"), "FAKE_LOG": str(tmp / "calls.log"),
            "KICAD10_3DMODEL_DIR": str(tmp)}
     env.update(extra)
-    return subprocess.run(["bash", str(repo / "tools" / "build.sh"), "pins", "b"], env=env,
+    return subprocess.run(["bash", str(repo / "tools" / "build.sh"), cmd, "b"], env=env,
                           capture_output=True, text=True)
 
 
@@ -207,3 +209,35 @@ def test_picture_check_fails_when_a_picture_is_missing(board, present):
     r = _run(board, "pictcheck")
     assert r.returncode != 0 and "needs both pictures" in r.stderr
     assert "pcb export svg" not in _calls(board)
+
+
+def test_board_without_key_map_skips_the_key_check(board):
+    r = _run(board, "check", ROBCO_KBD_LAYOUT=str(board / "no-such-file.c"))
+    assert r.returncode == 0, r.stderr
+    assert "no key map in b/spec/keys.yaml: key check skipped" in r.stdout
+    assert "check_keys" not in r.stdout + r.stderr
+
+
+def test_key_check_runs_in_check_and_can_fail(board):
+    layout = board / "kbd_terminal.c"
+    _write(str(layout), lib_text())
+    _write(str(board / "b" / "spec" / "keys.yaml"), keys_text())
+    r = _run(board, "check", ROBCO_KBD_LAYOUT=str(layout))
+    assert r.returncode == 0, r.stderr
+    assert "4 keys, no difference with the library's layout" in r.stdout
+    _write(str(board / "b" / "spec" / "keys.yaml"), keys_text(replace(FOUR, 12, legend="DEL")))
+    r = _run(board, "check", ROBCO_KBD_LAYOUT=str(layout))
+    assert r.returncode != 0
+    assert "check_keys: [20] key 12: the library's legend is 'Q', keys.yaml says 'DEL'" in r.stderr
+
+
+def test_key_map_without_the_library_file_fails(tmp_path):
+    repo = _copy_build(tmp_path)
+    _write(str(tmp_path / "b" / "spec" / "keys.yaml"), keys_text())
+    r = _run_copy(tmp_path, repo, "keys")
+    assert r.returncode != 0
+    assert "kbd_terminal.c not found: set ROBCO_KBD_LAYOUT to its path, or to skip" in r.stderr
+    r = _run_copy(tmp_path, repo, "keys", ROBCO_KBD_LAYOUT="skip")
+    assert r.returncode == 0, r.stderr
+    assert "ROBCO_KBD_LAYOUT=skip" in r.stdout
+    assert "check_keys.py --keys" in _calls(tmp_path) and "--layout" not in _calls(tmp_path)
