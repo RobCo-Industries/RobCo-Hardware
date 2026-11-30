@@ -2,7 +2,7 @@
 
 Status: proposals. Nothing here is built, tested or validated on hardware.
 
-This repository holds the board designs for the RobCo suite. Two boards are planned: a terminal controller HAT and a Pip-Boy HAT for the Raspberry Pi. Neither exists yet.
+This repository holds the board designs for the RobCo suite. Three boards are planned: a terminal controller HAT and a Pip-Boy HAT for the Raspberry Pi, and a keyboard for the terminal. None exists yet.
 
 ## Boards
 
@@ -12,8 +12,9 @@ This repository holds the board designs for the RobCo suite. Two boards are plan
 | `toy2/` | Hierarchy test: an expander, a clock and eight LED channels on two sheets | Test bed. Schematic only. |
 | `terminal-controller/` | Terminal controller HAT | Schematic drawn, ERC clean. The parts do not fit the HAT yet. See its [README](terminal-controller/README.md). |
 | `pipboy-hat/` | Pip-Boy HAT: display, headers for the seven Pip-Boy controls with a port expander, speaker, clock and holotape slot for a Pi Zero | Schematic drawn, ERC clean. Holotape slot and controls in the spec and schematic. Board not started. See its [README](pipboy-hat/README.md). |
+| `terminal-keyboard/` | Terminal keyboard: 65 keys on a matrix, read by a keypad scanner module on I2C | Spec and key map only. No schematic yet. |
 
-The terminal controller spec is in [terminal-controller/spec/SPEC.md](terminal-controller/spec/SPEC.md), with its bring-up checklist in [BRINGUP.md](terminal-controller/spec/BRINGUP.md) and its header map in [pins.yaml](terminal-controller/spec/pins.yaml). The Pip-Boy HAT spec is in [pipboy-hat/spec/SPEC.md](pipboy-hat/spec/SPEC.md), with [BRINGUP.md](pipboy-hat/spec/BRINGUP.md) and [pins.yaml](pipboy-hat/spec/pins.yaml).
+The terminal controller spec is in [terminal-controller/spec/SPEC.md](terminal-controller/spec/SPEC.md), with its bring-up checklist in [BRINGUP.md](terminal-controller/spec/BRINGUP.md) and its header map in [pins.yaml](terminal-controller/spec/pins.yaml). The Pip-Boy HAT spec is in [pipboy-hat/spec/SPEC.md](pipboy-hat/spec/SPEC.md), with [BRINGUP.md](pipboy-hat/spec/BRINGUP.md) and [pins.yaml](pipboy-hat/spec/pins.yaml). The terminal keyboard spec is in [terminal-keyboard/spec/SPEC.md](terminal-keyboard/spec/SPEC.md), with [BRINGUP.md](terminal-keyboard/spec/BRINGUP.md), its connector map in [pins.yaml](terminal-keyboard/spec/pins.yaml) and its key map in [keys.yaml](terminal-keyboard/spec/keys.yaml).
 
 ## Safety
 
@@ -24,7 +25,7 @@ The boards are for low voltage only, 5 to 24 V. They never switch mains. Mains l
 - KiCad 10.0.8 with `kicad-cli`. On macOS the scripts find it in `/Applications/KiCad`. On Linux they look in `/usr/bin` and `/usr/share/kicad`.
 - The Python that ships with KiCad. It can import `pcbnew`, which the board generator needs.
 - Python 3.9 or later with `pytest` for the tests. `tools/build.sh test` makes a venv under `build/`.
-- RobCo-Core, for the pin check. Set `ROBCO_BOARD_SUPPORT` to the path of its `docs/spec/BOARD_SUPPORT.md`. The script also finds a RobCo-Core clone next to this one, or two levels up from a worktree.
+- RobCo-Core, for the pin check. Set `ROBCO_BOARD_SUPPORT` to the path of its `docs/spec/BOARD_SUPPORT.md`. The script also finds a RobCo-Core clone next to this one, or two levels up from a worktree. RobCo-Core also serves the key check: set `ROBCO_KBD_LAYOUT` to the path of its `src/lib/kbd_terminal.c`, or let the script find it the same way.
 
 ## Generate, check and export a board
 
@@ -48,6 +49,7 @@ Every output goes to `build/<board>/`. Run `tools/build.sh` with no command for 
 - the part and the address pins of the expander do not give `expander_address`, or the checker does not know the part, or a board that takes the controls wiring gives its expander another address than BOARD_SUPPORT.md,
 - two GPIO or expander lines share one net, in the netlist when there is one, or an expander line sits on a rail,
 - the pin table in `spec/SPEC.md` differs from the one `tools/gen_pin_table.py` writes from `pins.yaml`,
+- a board's key map `spec/keys.yaml` breaks the key number rule, puts two keys on one position or a key outside the matrix, has a width that adds up wrong, or differs from the library's layout table,
 - a board whose `board.env` names netlist tests with `NETTEST` fails one of them,
 - DRC finds a violation, on a board whose `board.env` says `ROUTED=yes`. On other boards DRC only writes a report.
 
@@ -78,6 +80,8 @@ pipboy-hat/
   spec/    SPEC.md, BRINGUP.md, pins.yaml
   gen/     circuit.py and one module per sheet in sheets/
   kicad/   generated KiCad files, committed
+terminal-keyboard/
+  spec/    SPEC.md, BRINGUP.md, pins.yaml, keys.yaml
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the conventions and [LICENSE.md](LICENSE.md) for the licences.

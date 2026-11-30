@@ -994,4 +994,5 @@ The bring-up and test checklist is in [BRINGUP.md](BRINGUP.md).
 - Knobs: how fast a hand can turn a knob before the 100 Hz sampling loses a step.
 - Knobs: whether 10 nF suits the encoder bought.
 - Brightness knob line B, GPIO 19: HARDWARE_VALIDATION.md says that "no image of the library reads a dial on these pins".
+- The terminal keyboard needs `+3V3`, `GND`, `I2C_SDA` and `I2C_SCL` on a header. This board has none. The keyboard's scanner answers at `0x34`, clear of the three addresses of section 7.
 - A later schematic change may give the knobs their own header, with the resistors and capacitors on the board. Decide it once a breadboard has shown the circuit.
