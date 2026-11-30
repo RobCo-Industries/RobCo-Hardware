@@ -705,6 +705,33 @@ def test_knob_table_refuses_half_a_knob(tmp_path):
     knob_refused(tmp_path, KNOBS.replace("| Volume knob | A | GPIO 23 |\n", ""), "Volume knob")
 
 
+def test_knob_table_refuses_another_signal(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n",
+                                         "| Volume knob | B | GPIO 24 |\n| Volume knob | C | GPIO 5 |\n"),
+                 "signal C")
+
+
+def test_knob_table_refuses_two_a_rows(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n",
+                                         "| Volume knob | B | GPIO 24 |\n| Volume knob | A | GPIO 5 |\n"),
+                 "two rows of signal A")
+
+
+def test_knob_table_refuses_a_only(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n", ""), "no signal B")
+
+
+def test_knob_table_refuses_a_and_b_on_one_pin(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |", "| Volume knob | B | GPIO 23 |"),
+                 "GPIO 23")
+
+
+def test_knob_table_takes_two_good_knobs():
+    uses = cp.parse_board_support(pins_doc(KNOBS))
+    assert [u for g in (23, 24, 16, 19) for u in uses[g]] == [
+        (KNOB_USES[g], "Terminal knobs") for g in (23, 24, 16, 19)]
+
+
 def test_knob_table_refuses_a_pin_named_twice(tmp_path):
     knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |", "| Brightness knob | B | GPIO 23 |"),
                  "GPIO 23")

@@ -411,7 +411,8 @@ def _knobs(table: List[List[str]]) -> List[Tuple[int, str]]:
     """Read a 'Knob | Signal | Pin' table: [(gpio, use)].
 
     Raise InputError for a table the software could not serve: a pin that is
-    not 'GPIO n', a GPIO named twice, or a knob with one of A and B.
+    not 'GPIO n', a GPIO named twice, a signal other than A and B,
+    two rows of one signal, or a knob with one of A and B.
     """
     gpios: List[Tuple[int, str]] = []
     seen: Dict[str, str] = {}
@@ -424,6 +425,11 @@ def _knobs(table: List[List[str]]) -> List[Tuple[int, str]]:
         g = re.fullmatch(r"GPIO (\d+)", pin)
         if not g:
             raise InputError(f"{where}: the pin is not 'GPIO n'. An expander cannot read an encoder.")
+        if signal not in ("A", "B"):
+            raise InputError(f"{where}: knob '{knob}' has signal {signal or 'none'}. "
+                             "A knob has signals A and B only.")
+        if signal in signals.get(knob, []):
+            raise InputError(f"{where}: knob '{knob}' has two rows of signal {signal}")
         if pin in seen:
             raise InputError(f"{where}: {pin} is named twice, also in the row of '{seen[pin]}'")
         seen[pin] = use
