@@ -19,10 +19,16 @@ The check always reads the key map alone:
   least one key, and the widths of each block row plus its gap equal to
   `block_units`, added up exactly.
 
-With `--layout` it also reads the library's layout file. Each line that starts
-with `K(` holds one key: `K(<number>, "<legend>", ...)`. The board is
-`const kbd_board_t <layout> = { ... }`, with `.rows`, `.cols` and `.lamp_col`.
-The check compares the keys, their legends and the three numbers. Both sides
+With `--layout` it also reads the library's layout file. The board is
+`const kbd_board_t <layout> = { ... }`, with `.layout`, `.rows`, `.cols` and
+`.lamp_col`. `.layout` names the key table the keyboard uses. That table must
+be `const kbd_key_t <table>[...] = { <LIST>(<ENTRY>) };`, and the check reads
+the keys of that list only: the `#define <LIST>(K)` line and the continued
+lines after it. Each of those lines that starts with `K(` holds one key:
+`K(<number>, "<legend>", ...)`. One legend array must be built from the same
+list, with a macro that stores each key's legend at its number minus 1. So
+what the check compares is what the board uses. The check compares the keys,
+their legends and the three numbers. Both sides
 decode the two escapes before they compare. It reads nothing else of a key
 line: what a key sends is the software's business.
 
@@ -33,7 +39,9 @@ Exit codes. With several kinds of difference, the lowest code wins.
         that is no number, a key out of 1 to 80, listed twice or out of
         rising order, a block_row with no gap in block_gaps, a library line
         that starts with K( and does not hold one key, a library with no key
-        line, or without its board or one of the board's three numbers
+        line, or without its board or one of the board's four fields, a
+        board whose .layout names no table built from one key list, or a
+        list with no legend array built from it
     20  a key has another legend than the library's
     21  a key is in one of keys.yaml and the library and not in the other
     22  a key's row and column do not give its number
@@ -266,13 +274,76 @@ def load_keys(path: str) -> KeyMap:
 # The library's layout file.
 
 
+C_NAME = r"[A-Za-z_][A-Za-z0-9_]*"
+
+
+def _array_list(text: str, ctype: str, name: str, what: str) -> Tuple[str, str]:
+    """The list macro and the entry macro an array is built from: `<ctype> <name>[...] = { LIST(ENTRY) };`."""
+    decls = re.findall(r"\b" + ctype + r"\s+" + re.escape(name) + r"\s*\[[^\]]*\]\s*=\s*\{(.*?)\};", text, re.S)
+    if len(decls) != 1:
+        found = "no" if not decls else "more than one"
+        raise InputError(f"the layout file has {found} {what} '{name}' with an initializer")
+    m = re.fullmatch(r"\s*(" + C_NAME + r")\s*\(\s*(" + C_NAME + r")\s*\)\s*", decls[0])
+    if not m:
+        raise InputError(f"the {what} '{name}' is not built as {{ <LIST>(<ENTRY>) }} from one key list")
+    return m.group(1), m.group(2)
+
+
+def _macro(text: str, name: str) -> Tuple[List[str], str]:
+    """The parameters and the body of a one-line `#define NAME(a, b, ...) body`."""
+    found = re.findall(r"^[ \t]*#[ \t]*define[ \t]+" + re.escape(name) + r"\(([^)]*)\)[ \t]*(.*)$", text, re.M)
+    if len(found) != 1:
+        raise InputError(f"the layout file defines the macro {name} {'no' if not found else 'more than one'} time")
+    return [p.strip() for p in found[0][0].split(",")], found[0][1].strip()
+
+
 def parse_layout(text: str, layout: str) -> Tuple[Dict[int, str], Dict[str, int]]:
-    """The legend of each key number, and the board's rows, cols and lamp_col."""
+    """The legend of each key number, and the board's rows, cols and lamp_col.
+
+    The keys are those of the list the board's own table is built from, and
+    the legends must come from that same list."""
+    boards = re.findall(r"const\s+kbd_board_t\s+" + re.escape(layout) + r"\s*=\s*\{(.*?)\};", text, re.S)
+    if len(boards) != 1:
+        found = "no" if not boards else "more than one"
+        raise InputError(f"the layout file has {found} 'const kbd_board_t {layout} = {{'")
+    fields: Dict[str, str] = {}
+    for field in ("layout", "rows", "cols", "lamp_col"):
+        found = re.findall(r"\.\s*" + field + r"\s*=\s*([^,}\s]+)\s*[,}]", boards[0])
+        if len(found) != 1:
+            raise InputError(f"the board {layout} gives .{field} {'no' if not found else 'more than one'} time")
+        fields[field] = found[0]
+    table = fields["layout"]
+    if not re.fullmatch(C_NAME, table):
+        raise InputError(f"the board {layout}: .layout {table!r} is no table name")
+    key_list, _ = _array_list(text, "kbd_key_t", table, "key table")
+    # The legends: an array built from the same list, with a macro that stores
+    # each key's legend at index key - 1.
+    legend_arrays = re.findall(r"\bchar\s*\*\s*const\s+(" + C_NAME + r")\s*\[", text)
+    users = []
+    for name in legend_arrays:
+        lst, entry = _array_list(text, r"char\s*\*\s*const", name, "legend array")
+        if lst == key_list:
+            users.append(entry)
+    if len(users) != 1:
+        raise InputError(f"the layout file has {'no' if not users else 'more than one'} legend array "
+                         f"built from {key_list}, the list of the board's table {table}")
+    params, body = _macro(text, users[0])
+    if len(params) < 2 or re.sub(r"\s", "", body) != f"[({params[0]})-1]={params[1]},":
+        raise InputError(f"the legend macro {users[0]} does not store each key's legend at its number minus 1")
+    # The key lines of that list: its #define and the continued lines after it.
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines)
+              if re.match(r"\s*#\s*define\s+" + re.escape(key_list) + r"\(\s*" + C_NAME + r"\s*\)", line)]
+    if len(starts) != 1:
+        raise InputError(f"the layout file defines the key list {key_list} {'no' if not starts else 'more than one'} time")
     legends: Dict[int, str] = {}
-    for n, line in enumerate(text.splitlines(), start=1):
+    i = starts[0]
+    while lines[i].rstrip().endswith("\\") and i + 1 < len(lines):
+        i += 1
+        line = lines[i]
         if not line.lstrip().startswith("K("):
             continue
-        where = f"layout line {n}"
+        where = f"layout line {i + 1}"
         if line.count("K(") != 1:
             raise InputError(f"{where}: two keys on one line")
         m = KEY_LINE.match(line)
@@ -285,17 +356,8 @@ def parse_layout(text: str, layout: str) -> Tuple[Dict[int, str], Dict[str, int]
             raise InputError(f"{where}: key {key} is listed twice")
         legends[key] = decode_legend(m.group(2), f"{where}: key {key}")
     if not legends:
-        raise InputError("the layout file has no key line")
-    boards = re.findall(r"const\s+kbd_board_t\s+" + re.escape(layout) + r"\s*=\s*\{(.*?)\};", text, re.S)
-    if len(boards) != 1:
-        found = "no" if not boards else "more than one"
-        raise InputError(f"the layout file has {found} 'const kbd_board_t {layout} = {{'")
-    board: Dict[str, int] = {}
-    for field in ("rows", "cols", "lamp_col"):
-        found = re.findall(r"\.\s*" + field + r"\s*=\s*([^,}\s]+)\s*[,}]", boards[0])
-        if len(found) != 1:
-            raise InputError(f"the board {layout} gives .{field} {'no' if not found else 'more than one'} time")
-        board[field] = _int(found[0], f"the board {layout}: .{field}")
+        raise InputError(f"the key list {key_list} has no key line")
+    board = {f: _int(fields[f], f"the board {layout}: .{f}") for f in ("rows", "cols", "lamp_col")}
     return legends, board
 
 

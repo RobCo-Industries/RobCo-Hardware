@@ -30,10 +30,34 @@ def lib_text(keys=FOUR, rows=2, cols=9, lamp=9, lines=None, board=True):
         lines = [f'    K({k:2d}, "{legend}", KBD_CHAR(0), KBD_NONE, KBD_NONE) \\' for k, _, _, legend, _, _ in keys]
     out += lines
     out.append("    /* end of the list */")
+    out += LIB_TABLES
     if board:
         out += ["", "const kbd_board_t kbd_terminal = {", "    .layout = kbd_terminal_layout,",
                 f"    .rows = {rows},", f"    .cols = {cols},", f"    .lamp_col = {lamp},", "};"]
+    out += LIB_LEGENDS
     return "\n".join(out) + "\n"
+
+
+# The key table and the legend array, each built from the list, as in the library.
+LIB_TABLES = [
+    "#define KBD_TERMINAL_ENTRY(n, legend, b, s, l) [(n) - 1] = { (b), (s), (l) },",
+    "#define KBD_TERMINAL_LEGEND(n, legend, b, s, l) [(n) - 1] = legend,",
+    "const kbd_key_t kbd_terminal_layout[KBD_KEYS] = {", "    KBD_TERMINAL_KEYS(KBD_TERMINAL_ENTRY)", "};",
+]
+LIB_LEGENDS = ["static const char *const kbd_terminal_legends[KBD_KEYS] = {",
+               "    KBD_TERMINAL_KEYS(KBD_TERMINAL_LEGEND)", "};"]
+
+
+def two_tables(first, second):
+    """A library text with two key lists, each in its own table; the board names the second."""
+    text = lib_text(first)
+    other = ["#define OTHER_KEYS(K) \\"]
+    other += [f'    K({k:2d}, "{legend}", KBD_CHAR(0), KBD_NONE, KBD_NONE) \\' for k, _, _, legend, _, _ in second]
+    other += ["    /* end */", "const kbd_key_t other_layout[KBD_KEYS] = {",
+              "    OTHER_KEYS(KBD_TERMINAL_ENTRY)", "};", "static const char *const other_legends[KBD_KEYS] = {",
+              "    OTHER_KEYS(KBD_TERMINAL_LEGEND)", "};", ""]
+    text = text.replace("const kbd_board_t", "\n".join(other) + "const kbd_board_t")
+    return text.replace(".layout = kbd_terminal_layout", ".layout = other_layout")
 
 
 def keys_text(keys=FOUR, rows=2, cols=9, lamp=9, units="2", gaps="[0, 0]", drop=()):
@@ -288,3 +312,39 @@ def test_spec_counts_follow_the_key_map():
         rows = [l for l in section.splitlines() if re.match(r"\|\s*" + first + r"\b", l)]
         assert len(rows) == 1, first
         assert rows[0].split("|")[2].strip() == str(count), rows[0]
+
+
+def test_board_naming_another_table_is_bad_input(tmp_path):
+    lib = lib_text().replace(".layout = kbd_terminal_layout", ".layout = spare_layout")
+    assert "spare_layout" in _bad(tmp_path, keys_text(), lib)
+    lib = lib_text().replace("    .layout = kbd_terminal_layout,\n", "")
+    assert ".layout" in _bad(tmp_path, keys_text(), lib)
+
+
+def test_the_board_s_table_is_the_one_compared(tmp_path):
+    second = replace(FOUR, 12, legend="DEL")
+    code, problems = run(tmp_path, keys_text(), two_tables(FOUR, second))
+    assert code == ck.WRONG_LEGEND
+    assert texts(problems) == ["key 12: the library's legend is 'DEL', keys.yaml says 'Q'"]
+    assert run(tmp_path, keys_text(second), two_tables(FOUR, second)) == (ck.OK, [])
+
+
+def test_no_board_initializer_is_bad_input(tmp_path):
+    assert "kbd_terminal" in _bad(tmp_path, keys_text(), lib_text(board=False))
+    lib = lib_text().replace("const kbd_board_t kbd_terminal = {", "extern const kbd_board_t kbd_terminal;\nint x = {")
+    assert "kbd_terminal" in _bad(tmp_path, keys_text(), lib)
+
+
+def test_legends_must_come_from_the_same_list(tmp_path):
+    lib = lib_text().replace("KBD_TERMINAL_KEYS(KBD_TERMINAL_LEGEND)", "SPARE_KEYS(KBD_TERMINAL_LEGEND)")
+    assert "legend" in _bad(tmp_path, keys_text(), lib)
+    lib = lib_text().replace("[(n) - 1] = legend,", "[(n) - 1] = \"?\",")
+    assert "legend" in _bad(tmp_path, keys_text(), lib)
+
+
+def test_real_library_names_the_compared_table():
+    if not os.path.exists(REAL_LAYOUT):
+        pytest.skip("set ROBCO_KBD_LAYOUT or check out RobCo-Core next to this repository")
+    text = open(REAL_LAYOUT, encoding="utf-8").read()
+    legends, board = ck.parse_layout(text, "kbd_terminal")
+    assert len(legends) == 65 and board == {"rows": 8, "cols": 9, "lamp_col": 9}

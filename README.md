@@ -49,7 +49,7 @@ Every output goes to `build/<board>/`. Run `tools/build.sh` with no command for 
 - the part and the address pins of the expander do not give `expander_address`, or the checker does not know the part, or a board that takes the controls wiring gives its expander another address than BOARD_SUPPORT.md,
 - two GPIO or expander lines share one net, in the netlist when there is one, or an expander line sits on a rail,
 - the pin table in `spec/SPEC.md` differs from the one `tools/gen_pin_table.py` writes from `pins.yaml`,
-- a board's key map `spec/keys.yaml` breaks the key number rule, puts two keys on one position or a key outside the matrix, has a width that adds up wrong, or differs from the library's layout table,
+- a board's key map `spec/keys.yaml` breaks the key number rule, puts two keys on one position or a key outside the matrix, has a width that adds up wrong, or differs from the key table that the library's board names in its `.layout`,
 - a board whose `board.env` names netlist tests with `NETTEST` fails one of them,
 - DRC finds a violation, on a board whose `board.env` says `ROUTED=yes`. On other boards DRC only writes a report.
 
