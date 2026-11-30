@@ -1,4 +1,15 @@
+import os
+import re
+
+import pytest
+
 import check_keys as ck
+from conftest import ROOT, real_kbd_layout
+
+REAL_KEYS = os.path.join(ROOT, "terminal-keyboard", "spec", "keys.yaml")
+REAL_SPEC = os.path.join(ROOT, "terminal-keyboard", "spec", "SPEC.md")
+# Set ROBCO_KBD_LAYOUT to the real file to check the key map against it.
+REAL_LAYOUT = real_kbd_layout()
 
 # Four keys of a library text, with their positions, legends as written in C,
 # widths and block rows.
@@ -230,3 +241,50 @@ def test_bad_input_is_exit_code_2(tmp_path, capsys):
     assert code == 2 and out == ""
     assert err.startswith("check_keys: error: ")
     assert ck.main(["--keys", str(tmp_path / "missing.yaml")]) == 2
+
+
+# The widths and block rows of the terminal keyboard, written out by hand.
+REAL_WIDTHS = {45: "2", 47: "2", 48: "2", 49: "2", 56: "2", 11: "1.5", 55: "1.5", 21: "1.75",
+               31: "2.25", 64: "2.25", 73: "2.75", 65: "1.25", 66: "1.25", 74: "1.25", 75: "1.25",
+               76: "1.25", 77: "1.25", 67: "6.25"}
+REAL_BLOCK_ROWS = {
+    1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 41, 42, 43, 44, 45],
+    2: [11, 12, 13, 14, 15, 16, 17, 18, 19, 51, 52, 53, 54, 55],
+    3: [21, 22, 23, 24, 25, 26, 27, 28, 29, 61, 62, 63, 64],
+    4: [31, 32, 33, 34, 35, 36, 37, 38, 39, 71, 72, 73],
+    5: [65, 66, 67, 74, 75, 76, 77],
+}
+
+
+def test_real_key_map_alone():
+    assert ck.run(REAL_KEYS, None) == (ck.OK, [])
+    km = ck.load_keys(REAL_KEYS)
+    assert len(km.keys) == 65
+    assert (km.rows, km.cols, km.lamp_col) == (8, 9, 9)
+    assert {e.key: e.width for e in km.keys} == {
+        e.key: ck.Decimal(REAL_WIDTHS.get(e.key, "1")) for e in km.keys}
+    rows = {}
+    for e in km.keys:
+        if e.block_row is not None:
+            rows.setdefault(e.block_row, []).append(e.key)
+    assert rows == REAL_BLOCK_ROWS
+    assert sorted(e.key for e in km.keys if e.block_row is None) == [46, 47, 48, 49, 56]
+
+
+def test_real_key_map_against_the_library():
+    if not os.path.exists(REAL_LAYOUT):
+        # CI sets ROBCO_REQUIRE_KBD_LAYOUT=1: a missing file fails there.
+        if os.environ.get("ROBCO_REQUIRE_KBD_LAYOUT") == "1":
+            pytest.fail("kbd_terminal.c not found at " + REAL_LAYOUT)
+        pytest.skip("set ROBCO_KBD_LAYOUT or check out RobCo-Core next to this repository")
+    assert ck.run(REAL_KEYS, REAL_LAYOUT) == (ck.OK, [])
+
+
+def test_spec_counts_follow_the_key_map():
+    text = open(REAL_SPEC, encoding="utf-8").read()
+    section = text.split("## 7. Bill of materials", 1)[1].split("\n## ", 1)[0]
+    count = len(ck.load_keys(REAL_KEYS).keys)
+    for first in ("SW1", "D1"):
+        rows = [l for l in section.splitlines() if re.match(r"\|\s*" + first + r"\b", l)]
+        assert len(rows) == 1, first
+        assert rows[0].split("|")[2].strip() == str(count), rows[0]

@@ -196,3 +196,33 @@ def test_pipboy_diagrams_follow_the_schematic():
 def test_pipboy_diagrams_have_no_lonely_node():
     for nodes, _, linked in pb_graphs():
         assert nodes <= linked, f"nodes without an edge: {sorted(nodes - linked)}"
+
+
+# Path facts of the terminal keyboard. The arrows follow the current: out of
+# a row pin, through the switch and the diode, into a column pin.
+KB_SPEC = "terminal-keyboard/spec/SPEC.md"
+KB_EDGES = [("J1", "M1"), ("J1", "P3V3"), ("P3V3", "M1"), ("P3V3", "LAMP"), ("LAMP", "M1"),
+    ("M1", "ROWS"), ("ROWS", "SW"), ("SW", "D"), ("D", "COLS"), ("COLS", "M1")]
+KB_NO_EDGES = [("D", "SW"), ("COLS", "D"), ("SW", "ROWS"), ("M1", "LAMP"), ("LAMP", "ROWS"),
+    ("LAMP", "COLS"), ("ROWS", "LAMP"), ("COLS", "LAMP"), ("J1", "SW"), ("J1", "D")]
+
+
+def kb_graphs():
+    blocks = [b for lang, b in fenced_blocks((REPO / KB_SPEC).read_text()) if lang == "mermaid"]
+    assert blocks, "no Mermaid block in " + KB_SPEC
+    return [mermaid_graph(b) for b in blocks]
+
+
+def test_keyboard_diagram_follows_the_current():
+    graphs = kb_graphs()
+    edges = set().union(*(e for _, e, _ in graphs))
+    missing = [e for e in KB_EDGES if e not in edges]
+    wrong = [e for e in KB_NO_EDGES if e in edges]
+    assert not missing and not wrong, f"missing edges {missing}, wrong edges {wrong}"
+    nodes = set().union(*(n for n, _, _ in graphs))
+    assert not [n for n in nodes if "5V" in n], "a 5 V node in the keyboard diagram"
+
+
+def test_keyboard_diagram_has_no_lonely_node():
+    for nodes, _, linked in kb_graphs():
+        assert nodes <= linked, f"nodes without an edge: {sorted(nodes - linked)}"
