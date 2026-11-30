@@ -342,6 +342,39 @@ def test_legends_must_come_from_the_same_list(tmp_path):
     assert "legend" in _bad(tmp_path, keys_text(), lib)
 
 
+UNRELATED_STRINGS = ["static const char *const kbd_terminal_names[2] = {", '    "one", "two",', "};", ""]
+
+
+def test_unrelated_string_array_before_the_legends_is_skipped(tmp_path):
+    lib = lib_text().replace("static const char *const kbd_terminal_legends",
+                             "\n".join(UNRELATED_STRINGS) + "static const char *const kbd_terminal_legends")
+    assert run(tmp_path, keys_text(), lib) == (ck.OK, [])
+
+
+def test_unrelated_string_array_after_the_legends_is_skipped(tmp_path):
+    lib = lib_text() + "\n".join(UNRELATED_STRINGS) + "extern const char *const kbd_terminal_names[2];\n"
+    assert run(tmp_path, keys_text(), lib) == (ck.OK, [])
+
+
+def test_unrelated_key_table_is_skipped(tmp_path):
+    spare = ["const kbd_key_t spare_layout[KBD_KEYS] = {", "    [0] = { KBD_NONE, KBD_NONE, KBD_NONE },", "};", ""]
+    lib = lib_text().replace("const kbd_board_t", "\n".join(spare) + "const kbd_board_t")
+    assert run(tmp_path, keys_text(), lib) == (ck.OK, [])
+
+
+def test_unrelated_board_is_skipped(tmp_path):
+    spare = ["const kbd_board_t kbd_spare = {", "    .layout = spare_layout,", "    .rows = 1,", "};", ""]
+    lib = lib_text() + "\n".join(spare)
+    assert run(tmp_path, keys_text(), lib) == (ck.OK, [])
+
+
+def test_legend_array_must_be_found_once(tmp_path):
+    lib = lib_text().replace("\n".join(LIB_LEGENDS), "\n".join(UNRELATED_STRINGS))
+    assert "no legend array" in _bad(tmp_path, keys_text(), lib)
+    twice = "\n".join(LIB_LEGENDS).replace("kbd_terminal_legends", "kbd_terminal_legends_2")
+    assert "more than one legend array" in _bad(tmp_path, keys_text(), lib_text() + twice + "\n")
+
+
 def test_real_library_names_the_compared_table():
     if not os.path.exists(REAL_LAYOUT):
         pytest.skip("set ROBCO_KBD_LAYOUT or check out RobCo-Core next to this repository")

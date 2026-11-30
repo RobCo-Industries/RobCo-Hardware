@@ -25,8 +25,10 @@ With `--layout` it also reads the library's layout file. The board is
 be `const kbd_key_t <table>[...] = { <LIST>(<ENTRY>) };`, and the check reads
 the keys of that list only: the `#define <LIST>(K)` line and the continued
 lines after it. Each of those lines that starts with `K(` holds one key:
-`K(<number>, "<legend>", ...)`. One legend array must be built from the same
-list, with a macro that stores each key's legend at its number minus 1. So
+`K(<number>, "<legend>", ...)`. The legend array is the one array of
+`char *const` built as `{ <LIST>(<LEGEND>) }` from the same list, with a
+macro that stores each key's legend at its number minus 1. The check skips
+any other table, board, array or macro of the file. So
 what the check compares is what the board uses. The check compares the keys,
 their legends and the three numbers. Both sides
 decode the two escapes before they compare. It reads nothing else of a key
@@ -317,13 +319,13 @@ def parse_layout(text: str, layout: str) -> Tuple[Dict[int, str], Dict[str, int]
         raise InputError(f"the board {layout}: .layout {table!r} is no table name")
     key_list, _ = _array_list(text, "kbd_key_t", table, "key table")
     # The legends: an array built from the same list, with a macro that stores
-    # each key's legend at index key - 1.
-    legend_arrays = re.findall(r"\bchar\s*\*\s*const\s+(" + C_NAME + r")\s*\[", text)
+    # each key's legend at index key - 1. An array of strings built otherwise
+    # is none of the check's business.
     users = []
-    for name in legend_arrays:
-        lst, entry = _array_list(text, r"char\s*\*\s*const", name, "legend array")
-        if lst == key_list:
-            users.append(entry)
+    for body in re.findall(r"\bchar\s*\*\s*const\s+" + C_NAME + r"\s*\[[^\]]*\]\s*=\s*\{(.*?)\};", text, re.S):
+        m = re.fullmatch(r"\s*(" + C_NAME + r")\s*\(\s*(" + C_NAME + r")\s*\)\s*", body)
+        if m and m.group(1) == key_list:
+            users.append(m.group(2))
     if len(users) != 1:
         raise InputError(f"the layout file has {'no' if not users else 'more than one'} legend array "
                          f"built from {key_list}, the list of the board's table {table}")
