@@ -19,8 +19,11 @@
 #   selector, the flashlight button and the power button.
 # - SPI display: CS on CE0, D/C on GPIO 25, RESET on GPIO 4. GPIO 8 to 11 keep
 #   their SPI0 names, which the check accepts as well as the TFT names.
-# GPIO 19 switches the backlight. No software table names it, so the check
-# does not cover it. It is not a default: PIPOS.CFG must set tft_backlight = 19.
+# ignore_sources skips the terminal knobs table as well. That table is the
+# terminal's wiring. This board carries the Pip-Boy controls on three of its
+# pins, GPIO 16, 23 and 24, and GPIO 19 switches the backlight here.
+# GPIO 19 switches the backlight. No table that this board takes names it, so
+# the check does not cover it. It is not a default: PIPOS.CFG must set tft_backlight = 19.
 # Without that line the pull-up R20 keeps the backlight on.
 # The holotape slot, an SD card, sits on SPI0 with CS on CE1, GPIO 7. GPIO 12
 # and 13 read its card detect and write protect switches. GPIO 20 enables its
@@ -32,7 +35,7 @@
 board: pipboy-hat
 connector: J1
 header: pi40
-ignore_sources: [Input example]
+ignore_sources: [Input example, Terminal knobs]
 pins:
   - pin: 1
     name: 3V3

@@ -20,6 +20,9 @@ use in `pins.yaml`. The section holds these tables, each with a source name:
   the I2C expander. The checker refuses a table with half an encoder, a
   selector whose positions skip a number or a bit, a position or a pin named
   twice.
+- the terminal knobs, `Terminal knobs`, with the header `Knob | Signal | Pin`.
+  A use reads `<Knob> <Signal>`. The checker refuses a pin that is not
+  `GPIO n`, a GPIO named twice and a knob with one of signals A and B.
 `ignore_sources` in `pins.yaml` lists source tables to skip: a table name such
 as `Input example` skips the whole table, and `Input example:GPIO16` skips that
 table for GPIO 16 only. On a `pi40` header, every such GPIO and expander bit
@@ -100,6 +103,7 @@ EXPANDER_PORT_PINS = ("4", "5", "6", "7", "9", "10", "11", "12")
 # Chip pins of the address straps A0, A1 and A2 on the same packages.
 EXPANDER_ADDRESS_PINS = ("1", "2", "3")
 CONTROLS = "Pip-Boy controls"
+KNOBS = "Terminal knobs"
 
 
 class Problem:
@@ -403,6 +407,40 @@ def _controls(table: List[List[str]]) -> Tuple[List[Tuple[int, str]], Dict[int, 
     return gpios, bits
 
 
+def _knobs(table: List[List[str]]) -> List[Tuple[int, str]]:
+    """Read a 'Knob | Signal | Pin' table: [(gpio, use)].
+
+    Raise InputError for a table the software could not serve: a pin that is
+    not 'GPIO n', a GPIO named twice, or a knob with one of A and B.
+    """
+    gpios: List[Tuple[int, str]] = []
+    seen: Dict[str, str] = {}
+    signals: Dict[str, List[str]] = {}
+    for row in table[1:]:
+        row = (row + ["", "", ""])[:3]
+        knob, signal, pin = row
+        where = f"{KNOBS}: row '{' | '.join(row)}'"
+        use = f"{knob} {signal}" if signal else knob
+        g = re.fullmatch(r"GPIO (\d+)", pin)
+        if not g:
+            raise InputError(f"{where}: the pin is not 'GPIO n'. An expander cannot read an encoder.")
+        if pin in seen:
+            raise InputError(f"{where}: {pin} is named twice, also in the row of '{seen[pin]}'")
+        seen[pin] = use
+        gpios.append((int(g.group(1)), use))
+        signals.setdefault(knob, []).append(signal)
+    for knob, sigs in signals.items():
+        if ("A" in sigs) != ("B" in sigs):
+            have, lack = ("A", "B") if "A" in sigs else ("B", "A")
+            raise InputError(f"{KNOBS}: knob '{knob}' has signal {have} and no signal {lack}. "
+                             "An encoder needs both.")
+    return gpios
+
+
+def _is_knobs(head: List[str]) -> bool:
+    return head[:3] == ["Knob", "Signal", "Pin"]
+
+
 def _is_controls(head: List[str]) -> bool:
     return head[:3] == ["Control", "Signal", "Pin"]
 
@@ -496,6 +534,9 @@ def parse_board_support(text: str) -> SoftwareUse:
         elif _is_controls(head):
             for g, use in _controls(table)[0]:
                 add(g, use, CONTROLS)
+        elif _is_knobs(head):
+            for g, use in _knobs(table):
+                add(g, use, KNOBS)
     if not uses:
         raise InputError("no GPIO found in the 'Pins' section")
     return uses

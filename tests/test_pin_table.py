@@ -56,6 +56,15 @@ def test_terminal_controller_map_is_complete():
     assert cp.check_software(pm, {}) == []  # every name matches the Pi pin
 
 
+def test_terminal_controller_carries_the_knobs():
+    pm = cp.load_pins(PINS)
+    by_gpio = {e.gpio: e for e in pm.pins if e.gpio is not None}
+    knobs = {23: "Volume knob A", 24: "Volume knob B", 16: "Brightness knob A", 19: "Brightness knob B"}
+    assert {g: (by_gpio[g].use, by_gpio[g].net) for g in knobs} == {g: (u, f"GPIO{g}") for g, u in knobs.items()}
+    for g in (16, 23, 24):
+        assert f"Input example:GPIO{g}" in pm.ignore
+
+
 def test_terminal_controller_against_real_board_support():
     if not os.path.exists(REAL_SPEC):
         if os.environ.get("ROBCO_REQUIRE_BOARD_SUPPORT") == "1":
@@ -75,10 +84,10 @@ def test_pipboy_changed_pin_fails_the_check(tmp_path):
     assert gpt.main(["--check", str(bad), PB_DOC]) == 1
 
 
-def test_pipboy_map_is_complete_and_ignores_only_the_input_example():
+def test_pipboy_map_is_complete_and_ignores_the_input_example_and_the_knobs():
     pm = cp.load_pins(PB_PINS)
     assert pm.header == "pi40" and sorted(e.pin for e in pm.pins) == list(range(1, 41))
-    assert pm.ignore == ["Input example"]
+    assert pm.ignore == ["Input example", "Terminal knobs"]
     assert cp.check_software(pm, {}) == []
     assert (pm.expander, pm.expander_address) == ("U6", 0x20)
     assert sorted(x.bit for x in pm.expander_pins) == list(range(8))

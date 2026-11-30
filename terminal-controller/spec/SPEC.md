@@ -160,9 +160,9 @@ Sources: BOARD_SUPPORT.md, sections "UART policy" and "Pins" (including the butt
 | 13 | GPIO 27 | `BTN_BACK` | BACK (BOARD_SUPPORT.md Pins, input example) | J5 pin 7 (BACK) through R45, 1 kOhm | used |
 | 14 | GND | `GND` | Ground | GND | used |
 | 15 | GPIO 22 | `BTN_RIGHT` | RIGHT (BOARD_SUPPORT.md Pins, input example) | J5 pin 5 (RIGHT) through R43, 1 kOhm | used |
-| 16 | GPIO 23 | `GPIO23` | free (no dial on this board; the input example uses it for the dial, ignored) | J7 free-pin header | free |
+| 16 | GPIO 23 | `GPIO23` | Volume knob A (BOARD_SUPPORT.md Terminal knobs) | J7 pin 15, ground on pin 16. Volume knob, signal A. | knob, free while the knobs are off |
 | 17 | 3V3 | `+3V3` | Power | Joined to pin 1 | used |
-| 18 | GPIO 24 | `GPIO24` | free (no dial on this board; the input example uses it for the dial, ignored) | J7 free-pin header | free |
+| 18 | GPIO 24 | `GPIO24` | Volume knob B (BOARD_SUPPORT.md Terminal knobs) | J7 pin 17, ground on pin 18. Volume knob, signal B. | knob, free while the knobs are off |
 | 19 | GPIO 10, MOSI | not connected | SPI0 MOSI (BOARD_SUPPORT.md Pins) | Not connected. Reserved for SPI0. | free on board, refused |
 | 20 | GND | `GND` | Ground | GND | used |
 | 21 | GPIO 9, MISO | not connected | SPI0 MISO (BOARD_SUPPORT.md Pins) | Not connected. Reserved for SPI0. | free on board, refused |
@@ -179,8 +179,8 @@ Sources: BOARD_SUPPORT.md, sections "UART policy" and "Pins" (including the butt
 | 32 | GPIO 12 | `GPIO12` | free (UOS dev.md, free pin; avoided by the input example, BOARD_SUPPORT.md Pins) | J7 free-pin header | free |
 | 33 | GPIO 13 | `GPIO13` | free (UOS dev.md, free pin; avoided by the input example, BOARD_SUPPORT.md Pins) | J7 free-pin header | free |
 | 34 | GND | `GND` | Ground | GND | used |
-| 35 | GPIO 19 | `GPIO19` | free (UOS dev.md, free pin; avoided by the input example, BOARD_SUPPORT.md Pins) | J7 free-pin header | free |
-| 36 | GPIO 16 | `GPIO16` | free (no dial on this board; the input example uses it for the dial, ignored) | J7 free-pin header | free |
+| 35 | GPIO 19 | `GPIO19` | Brightness knob B (BOARD_SUPPORT.md Terminal knobs) | J7 pin 7, ground on pin 8. Brightness knob, signal B. | knob, free while the knobs are off |
+| 36 | GPIO 16 | `GPIO16` | Brightness knob A (BOARD_SUPPORT.md Terminal knobs) | J7 pin 13, ground on pin 14. Brightness knob, signal A. | knob, free while the knobs are off |
 | 37 | GPIO 26 | `BTN_SELECT` | SELECT (BOARD_SUPPORT.md Pins, input example) | J5 pin 6 (SELECT) through R44, 1 kOhm | used |
 | 38 | GPIO 20 | `GPIO20` | free (UOS dev.md, free pin; avoided by the input example, BOARD_SUPPORT.md Pins) | J7 free-pin header | free |
 | 39 | GND | `GND` | Ground | GND | used |
