@@ -1,0 +1,412 @@
+# Key map of the terminal keyboard. One entry per key, in rising order of key.
+# tools/check_keys.py reads this file and compares it with the layout table
+# in RobCo-Core src/lib/kbd_terminal.c, the board kbd_terminal. Every legend
+# is this project's own word, taken from that file.
+#
+# Two rules of its own. A comment is a whole line that starts with #: no
+# comment follows a value, because a legend may hold #. A legend stands in
+# double quotes, with the two escapes \\ and \", so it reads exactly as
+# between the quotes of its C line.
+#
+# Top-level fields: layout, the board's name in the library's file. rows,
+# cols and lamp_col, the matrix this board wires and the column pin of the
+# caps lock lamp. block_units, the width of the main block in key units.
+# block_gaps, the empty width in each block row, row 1 first.
+#
+# Key fields: key, the chip's key number. row and col, the row and column pin
+# the key sits on: key = row * 10 + col + 1. legend, the word on the key.
+# width, the key's width in key units. block_row, the row of the main block,
+# 1 at the top to 5 at the bottom. The five keys outside the block have none.
+board: terminal-keyboard
+layout: kbd_terminal
+rows: 8
+cols: 9
+lamp_col: 9
+block_units: 15
+block_gaps: [0, 0, 0, 0, 1.25]
+keys:
+  - key: 1
+    row: 0
+    col: 0
+    legend: "` ~"
+    width: 1
+    block_row: 1
+  - key: 2
+    row: 0
+    col: 1
+    legend: "1 !"
+    width: 1
+    block_row: 1
+  - key: 3
+    row: 0
+    col: 2
+    legend: "2 @"
+    width: 1
+    block_row: 1
+  - key: 4
+    row: 0
+    col: 3
+    legend: "3 #"
+    width: 1
+    block_row: 1
+  - key: 5
+    row: 0
+    col: 4
+    legend: "4 $"
+    width: 1
+    block_row: 1
+  - key: 6
+    row: 0
+    col: 5
+    legend: "5 %"
+    width: 1
+    block_row: 1
+  - key: 7
+    row: 0
+    col: 6
+    legend: "6 ^"
+    width: 1
+    block_row: 1
+  - key: 8
+    row: 0
+    col: 7
+    legend: "7 &"
+    width: 1
+    block_row: 1
+  - key: 9
+    row: 0
+    col: 8
+    legend: "8 *"
+    width: 1
+    block_row: 1
+  - key: 11
+    row: 1
+    col: 0
+    legend: "TAB"
+    width: 1.5
+    block_row: 2
+  - key: 12
+    row: 1
+    col: 1
+    legend: "Q"
+    width: 1
+    block_row: 2
+  - key: 13
+    row: 1
+    col: 2
+    legend: "W"
+    width: 1
+    block_row: 2
+  - key: 14
+    row: 1
+    col: 3
+    legend: "E"
+    width: 1
+    block_row: 2
+  - key: 15
+    row: 1
+    col: 4
+    legend: "R"
+    width: 1
+    block_row: 2
+  - key: 16
+    row: 1
+    col: 5
+    legend: "T"
+    width: 1
+    block_row: 2
+  - key: 17
+    row: 1
+    col: 6
+    legend: "Y"
+    width: 1
+    block_row: 2
+  - key: 18
+    row: 1
+    col: 7
+    legend: "U"
+    width: 1
+    block_row: 2
+  - key: 19
+    row: 1
+    col: 8
+    legend: "I"
+    width: 1
+    block_row: 2
+  - key: 21
+    row: 2
+    col: 0
+    legend: "LOCK"
+    width: 1.75
+    block_row: 3
+  - key: 22
+    row: 2
+    col: 1
+    legend: "A"
+    width: 1
+    block_row: 3
+  - key: 23
+    row: 2
+    col: 2
+    legend: "S"
+    width: 1
+    block_row: 3
+  - key: 24
+    row: 2
+    col: 3
+    legend: "D"
+    width: 1
+    block_row: 3
+  - key: 25
+    row: 2
+    col: 4
+    legend: "F"
+    width: 1
+    block_row: 3
+  - key: 26
+    row: 2
+    col: 5
+    legend: "G"
+    width: 1
+    block_row: 3
+  - key: 27
+    row: 2
+    col: 6
+    legend: "H"
+    width: 1
+    block_row: 3
+  - key: 28
+    row: 2
+    col: 7
+    legend: "J"
+    width: 1
+    block_row: 3
+  - key: 29
+    row: 2
+    col: 8
+    legend: "K"
+    width: 1
+    block_row: 3
+  - key: 31
+    row: 3
+    col: 0
+    legend: "SHIFT"
+    width: 2.25
+    block_row: 4
+  - key: 32
+    row: 3
+    col: 1
+    legend: "Z"
+    width: 1
+    block_row: 4
+  - key: 33
+    row: 3
+    col: 2
+    legend: "X"
+    width: 1
+    block_row: 4
+  - key: 34
+    row: 3
+    col: 3
+    legend: "C"
+    width: 1
+    block_row: 4
+  - key: 35
+    row: 3
+    col: 4
+    legend: "V"
+    width: 1
+    block_row: 4
+  - key: 36
+    row: 3
+    col: 5
+    legend: "B"
+    width: 1
+    block_row: 4
+  - key: 37
+    row: 3
+    col: 6
+    legend: "N"
+    width: 1
+    block_row: 4
+  - key: 38
+    row: 3
+    col: 7
+    legend: "M"
+    width: 1
+    block_row: 4
+  - key: 39
+    row: 3
+    col: 8
+    legend: ", <"
+    width: 1
+    block_row: 4
+  - key: 41
+    row: 4
+    col: 0
+    legend: "9 ("
+    width: 1
+    block_row: 1
+  - key: 42
+    row: 4
+    col: 1
+    legend: "0 )"
+    width: 1
+    block_row: 1
+  - key: 43
+    row: 4
+    col: 2
+    legend: "- _"
+    width: 1
+    block_row: 1
+  - key: 44
+    row: 4
+    col: 3
+    legend: "= +"
+    width: 1
+    block_row: 1
+  - key: 45
+    row: 4
+    col: 4
+    legend: "BACK"
+    width: 2
+    block_row: 1
+  - key: 46
+    row: 4
+    col: 5
+    legend: "HOME"
+    width: 1
+  - key: 47
+    row: 4
+    col: 6
+    legend: "FN1"
+    width: 2
+  - key: 48
+    row: 4
+    col: 7
+    legend: "FN2"
+    width: 2
+  - key: 49
+    row: 4
+    col: 8
+    legend: "FN3"
+    width: 2
+  - key: 51
+    row: 5
+    col: 0
+    legend: "O"
+    width: 1
+    block_row: 2
+  - key: 52
+    row: 5
+    col: 1
+    legend: "P"
+    width: 1
+    block_row: 2
+  - key: 53
+    row: 5
+    col: 2
+    legend: "[ {"
+    width: 1
+    block_row: 2
+  - key: 54
+    row: 5
+    col: 3
+    legend: "] }"
+    width: 1
+    block_row: 2
+  - key: 55
+    row: 5
+    col: 4
+    legend: "\\ |"
+    width: 1.5
+    block_row: 2
+  - key: 56
+    row: 5
+    col: 5
+    legend: "ESC"
+    width: 2
+  - key: 61
+    row: 6
+    col: 0
+    legend: "L"
+    width: 1
+    block_row: 3
+  - key: 62
+    row: 6
+    col: 1
+    legend: "; :"
+    width: 1
+    block_row: 3
+  - key: 63
+    row: 6
+    col: 2
+    legend: "' \""
+    width: 1
+    block_row: 3
+  - key: 64
+    row: 6
+    col: 3
+    legend: "RETURN"
+    width: 2.25
+    block_row: 3
+  - key: 65
+    row: 6
+    col: 4
+    legend: "CTRL"
+    width: 1.25
+    block_row: 5
+  - key: 66
+    row: 6
+    col: 5
+    legend: "ALT"
+    width: 1.25
+    block_row: 5
+  - key: 67
+    row: 6
+    col: 6
+    legend: "SPACE"
+    width: 6.25
+    block_row: 5
+  - key: 71
+    row: 7
+    col: 0
+    legend: ". >"
+    width: 1
+    block_row: 4
+  - key: 72
+    row: 7
+    col: 1
+    legend: "/ ?"
+    width: 1
+    block_row: 4
+  - key: 73
+    row: 7
+    col: 2
+    legend: "SHIFT"
+    width: 2.75
+    block_row: 4
+  - key: 74
+    row: 7
+    col: 3
+    legend: "ALT"
+    width: 1.25
+    block_row: 5
+  - key: 75
+    row: 7
+    col: 4
+    legend: "STOP"
+    width: 1.25
+    block_row: 5
+  - key: 76
+    row: 7
+    col: 5
+    legend: "END"
+    width: 1.25
+    block_row: 5
+  - key: 77
+    row: 7
+    col: 6
+    legend: "CTRL"
+    width: 1.25
+    block_row: 5

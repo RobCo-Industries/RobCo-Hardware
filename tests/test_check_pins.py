@@ -283,6 +283,16 @@ INPUTS = """| Input | Pin | Input | Pin |
 | RIGHT | GPIO 22 | Dial push | GPIO 16 |
 | SELECT | GPIO 26 | | |
 """
+KNOBS = """| Knob | Signal | Pin |
+|---|---|---|
+| Volume knob | A | GPIO 23 |
+| Volume knob | B | GPIO 24 |
+| Brightness knob | A | GPIO 16 |
+| Brightness knob | B | GPIO 19 |
+"""
+KNOB_USES = {23: "Volume knob A", 24: "Volume knob B", 16: "Brightness knob A", 19: "Brightness knob B"}
+KNOB_PINS = {23: 16, 24: 18, 16: 36, 19: 35}
+"""Header pin of each knob GPIO."""
 ADDRESS_NOTE = "\n- The expander is one PCA9554 at the I2C address `0x20`, driven by `gpiox.h`.\n"
 BIT_USES = ["Mode selector Position 0, STAT", "Mode selector Position 1, INV", "Mode selector Position 2, DATA",
             "Mode selector Position 3, MAP", "Mode selector Position 4, RADIO", "Flashlight button Press",
@@ -643,6 +653,175 @@ def test_real_board_support_has_the_controls():
     assert ("List knob A", "Pip-Boy controls") in cp.parse_board_support(text)[23]
     assert cp.parse_expander_uses(text)[5] == [("Flashlight button Press", "Pip-Boy controls")]
     assert cp.parse_controls_address(text) == 0x20
+
+
+# ---------------------------------------------------------------------------
+# The terminal knobs table
+
+
+def knob_spec(tmp_path, knobs=KNOBS, dials=False):
+    """The fixture file with the knob table, and with the dial rows of the input example if asked."""
+    text = open(SPEC, encoding="utf-8").read()
+    if dials:
+        text = text.replace("| SELECT | GPIO 26 | | |", "| SELECT | GPIO 26 | Dial A | GPIO 23 |\n"
+                            "| | | Dial B | GPIO 24 |\n| | | Dial push | GPIO 16 |")
+    path = tmp_path / "board_support.md"
+    path.write_text(text.replace("### SPI display", knobs + "\n### SPI display"), encoding="utf-8")
+    return str(path)
+
+
+def knob_pi40(uses=None):
+    """A pi40 map with the knob uses, or the uses given as {gpio: use}."""
+    uses = KNOB_USES if uses is None else uses
+    return pi40_yaml(change={KNOB_PINS[g]: (f"GPIO{g}", u) for g, u in uses.items()})
+
+
+def test_knob_table_gpio_uses():
+    uses = cp.parse_board_support(pins_doc(INPUTS, KNOBS, CONTROLS))
+    assert uses[23] == [("Dial A", "Input example"), ("Volume knob A", "Terminal knobs"),
+                        ("List knob A", "Pip-Boy controls")]
+    assert uses[24] == [("Dial B", "Input example"), ("Volume knob B", "Terminal knobs"),
+                        ("List knob B", "Pip-Boy controls")]
+    assert uses[16] == [("Dial push", "Input example"), ("Brightness knob A", "Terminal knobs"),
+                        ("List knob Push", "Pip-Boy controls")]
+    assert uses[19] == [("Brightness knob B", "Terminal knobs")]
+    assert sum(1 for v in uses.values() for _, s in v if s == "Terminal knobs") == 4
+    assert cp.parse_expander_uses(pins_doc(INPUTS, KNOBS, CONTROLS)) == cp.parse_expander_uses(
+        pins_doc(INPUTS, CONTROLS))
+
+
+def knob_refused(tmp_path, knobs, needle):
+    spec = knob_spec(tmp_path, knobs)
+    with pytest.raises(cp.InputError) as err:
+        cp.parse_board_support(open(spec, encoding="utf-8").read())
+    assert needle in str(err.value)
+    pins = tmp_path / "pins.yaml"
+    pins.write_text(knob_pi40(), encoding="utf-8")
+    assert cp.main(["--pins", str(pins), "--board-support", spec]) == cp.USAGE
+
+
+def test_knob_table_refuses_half_a_knob(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |\n", ""), "Brightness knob")
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | A | GPIO 23 |\n", ""), "Volume knob")
+
+
+def test_knob_table_refuses_another_signal(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n",
+                                         "| Volume knob | B | GPIO 24 |\n| Volume knob | C | GPIO 5 |\n"),
+                 "signal C")
+
+
+def test_knob_table_refuses_two_a_rows(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n",
+                                         "| Volume knob | B | GPIO 24 |\n| Volume knob | A | GPIO 5 |\n"),
+                 "two rows of signal A")
+
+
+def test_knob_table_refuses_a_only(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |\n", ""), "no signal B")
+
+
+def test_knob_table_refuses_a_and_b_on_one_pin(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Volume knob | B | GPIO 24 |", "| Volume knob | B | GPIO 23 |"),
+                 "GPIO 23")
+
+
+def test_knob_table_takes_two_good_knobs():
+    uses = cp.parse_board_support(pins_doc(KNOBS))
+    assert [u for g in (23, 24, 16, 19) for u in uses[g]] == [
+        (KNOB_USES[g], "Terminal knobs") for g in (23, 24, 16, 19)]
+
+
+def test_knob_table_refuses_a_pin_named_twice(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |", "| Brightness knob | B | GPIO 23 |"),
+                 "GPIO 23")
+
+
+def test_knob_table_refuses_an_expander_pin(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |", "| Brightness knob | B | Expander bit 3 |"),
+                 "Expander bit 3")
+
+
+def test_knob_pin_with_another_use_fails(tmp_path):
+    spec = knob_spec(tmp_path)
+    assert run(tmp_path, knob_pi40(), spec=spec) == (cp.OK, [])
+    free = knob_pi40({**KNOB_USES, 19: "free"})
+    code, problems = run(tmp_path, free, spec=spec)
+    assert code == cp.WRONG_USE
+    assert [p.text for p in problems] == [
+        "GPIO19 (pin 35): the software uses it as 'Brightness knob B', pins.yaml says 'free'"]
+    skips = free.replace("header: pi40", "header: pi40\nignore_sources: [Terminal knobs]")
+    assert run(tmp_path, skips, spec=spec) == (cp.OK, [])
+
+
+def with_ignores(text, *ignores):
+    return text.replace("header: pi40", f"header: pi40\nignore_sources: [{', '.join(ignores)}]")
+
+
+DIAL_23_24 = ("Input example:GPIO23", "Input example:GPIO24")
+
+
+def test_knob_and_dial_share_two_pins(tmp_path):
+    spec = knob_spec(tmp_path, dials=True)
+    # Neither table ignored on a shared pin: the board must choose.
+    for use in ("Dial A", "Volume knob A"):
+        path = tmp_path / "pins.yaml"
+        path.write_text(with_ignores(knob_pi40({**KNOB_USES, 23: use}), "Input example:GPIO16",
+                                     "Input example:GPIO24"), encoding="utf-8")
+        with pytest.raises(cp.InputError) as err:
+            cp.run(str(path), None, spec)
+        for needle in ("GPIO23", "Terminal knobs", "Input example", "ignore_sources"):
+            assert needle in str(err.value)
+        assert cp.main(["--pins", str(path), "--board-support", spec]) == cp.USAGE
+    ignored = "header: pi40\nignore_sources: [Input example:GPIO16, Input example:GPIO23, Input example:GPIO24]"
+    code, problems = run(tmp_path, knob_pi40({**KNOB_USES, 23: "Dial A"}).replace("header: pi40", ignored),
+                         spec=spec)
+    assert code == cp.WRONG_USE
+    assert [p.text for p in problems] == [
+        "GPIO23 (pin 16): the software uses it as 'Volume knob A', pins.yaml says 'Dial A'"]
+    assert run(tmp_path, knob_pi40().replace("header: pi40", ignored), spec=spec) == (cp.OK, [])
+
+
+def test_dial_push_on_a_knob_pin_is_refused(tmp_path):
+    spec = knob_spec(tmp_path, dials=True)
+    path = tmp_path / "pins.yaml"
+    path.write_text(with_ignores(knob_pi40({**KNOB_USES, 16: "Dial push"}), *DIAL_23_24), encoding="utf-8")
+    with pytest.raises(cp.InputError) as err:
+        cp.run(str(path), None, spec)
+    assert "GPIO16" in str(err.value) and "Brightness knob A" in str(err.value)
+    assert cp.main(["--pins", str(path), "--board-support", spec]) == cp.USAGE
+
+
+def test_knob_pin_with_the_dial_ignored_passes(tmp_path):
+    spec = knob_spec(tmp_path, dials=True)
+    text = with_ignores(knob_pi40(), "Input example:GPIO16", *DIAL_23_24)
+    assert run(tmp_path, text, spec=spec) == (cp.OK, [])
+
+
+def test_knob_pin_ignored_takes_the_other_use(tmp_path):
+    spec = knob_spec(tmp_path, dials=True)
+    text = with_ignores(knob_pi40({**KNOB_USES, 16: "Dial push"}), "Terminal knobs:GPIO16", *DIAL_23_24)
+    assert run(tmp_path, text, spec=spec) == (cp.OK, [])
+
+
+def test_knob_table_refuses_a_gpio_off_the_header(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |", "| Brightness knob | B | GPIO 29 |"),
+                 "GPIO 29")
+
+
+def test_knob_table_judges_duplicates_by_number(tmp_path):
+    knob_refused(tmp_path, KNOBS.replace("| Brightness knob | B | GPIO 19 |", "| Brightness knob | B | GPIO 023 |"),
+                 "GPIO 023")
+
+
+def test_real_board_support_has_the_terminal_knobs():
+    if not os.path.exists(REAL_SPEC):
+        if os.environ.get("ROBCO_REQUIRE_BOARD_SUPPORT") == "1":
+            pytest.fail("BOARD_SUPPORT.md not found at " + REAL_SPEC)
+        pytest.skip("set ROBCO_BOARD_SUPPORT or check out RobCo-Core next to this repository")
+    uses = cp.parse_board_support(open(REAL_SPEC, encoding="utf-8").read())
+    assert ("Volume knob A", "Terminal knobs") in uses[23]
+    assert ("Brightness knob B", "Terminal knobs") in uses[19]
 
 
 def test_toy2_expander_against_its_netlist(tmp_path):

@@ -7,10 +7,13 @@
 # tools/check_pins.py reads this file. Keep to this simple YAML shape.
 #
 # ignore_sources skips the input example for GPIO 16, 23 and 24 only. The
-# example uses them for the dial (Dial push, Dial A, Dial B). UOS has six
-# buttons and no dial, so this board carries no dial: the three pins go to the
-# free-pin header J7. Every other GPIO that BOARD_SUPPORT.md lists has that use
-# here:
+# example uses them for the dial (Dial push, Dial A, Dial B). This board has
+# no dial of the input example. The terminal knobs table of BOARD_SUPPORT.md
+# takes the four pins of the knobs instead: the volume knob sits on the dial's
+# two pins, GPIO 23 and 24, under its own name, and line A of the brightness
+# knob sits on the dial push pin, GPIO 16. Line B is on GPIO 19. Each of the
+# four pins carries the knob's words. The knobs plug into the free-pin header
+# J7. Every other GPIO that BOARD_SUPPORT.md lists has that use here:
 # - Input example: the six buttons reach J5 as the example maps them.
 # - SPI0 on GPIO 7 to 11: not connected on this board, but the use stays the
 #   software's, so a later SPI device keeps the pins. The net is NC.
@@ -156,10 +159,10 @@ pins:
     name: GPIO23
     function: GPIO 23
     net: GPIO23
-    use: free
-    source: no dial on this board; the input example uses it for the dial, ignored
-    connects: J7 free-pin header
-    status: free
+    use: Volume knob A
+    source: BOARD_SUPPORT.md Terminal knobs
+    connects: J7 pin 15, ground on pin 16. Volume knob, signal A.
+    status: knob, free while the knobs are off
   - pin: 17
     name: 3V3
     function: 3V3
@@ -172,10 +175,10 @@ pins:
     name: GPIO24
     function: GPIO 24
     net: GPIO24
-    use: free
-    source: no dial on this board; the input example uses it for the dial, ignored
-    connects: J7 free-pin header
-    status: free
+    use: Volume knob B
+    source: BOARD_SUPPORT.md Terminal knobs
+    connects: J7 pin 17, ground on pin 18. Volume knob, signal B.
+    status: knob, free while the knobs are off
   - pin: 19
     name: GPIO10
     function: GPIO 10, MOSI
@@ -308,18 +311,18 @@ pins:
     name: GPIO19
     function: GPIO 19
     net: GPIO19
-    use: free
-    source: UOS dev.md, free pin; avoided by the input example, BOARD_SUPPORT.md Pins
-    connects: J7 free-pin header
-    status: free
+    use: Brightness knob B
+    source: BOARD_SUPPORT.md Terminal knobs
+    connects: J7 pin 7, ground on pin 8. Brightness knob, signal B.
+    status: knob, free while the knobs are off
   - pin: 36
     name: GPIO16
     function: GPIO 16
     net: GPIO16
-    use: free
-    source: no dial on this board; the input example uses it for the dial, ignored
-    connects: J7 free-pin header
-    status: free
+    use: Brightness knob A
+    source: BOARD_SUPPORT.md Terminal knobs
+    connects: J7 pin 13, ground on pin 14. Brightness knob, signal A.
+    status: knob, free while the knobs are off
   - pin: 37
     name: GPIO26
     function: GPIO 26

@@ -1,0 +1,58 @@
+# Connector map of the terminal keyboard. One entry per pin of J1, the
+# connector to the terminal controller. Source: SPEC.md section 3, which
+# tools/gen_pin_table.py writes from this file.
+# Fields: pin, name (the Pi-side name), function (the Pi function as the spec
+# writes it), net (net on this board), use (the software's use, in the words
+# of RobCo-Core docs/spec/BOARD_SUPPORT.md), source (where that use comes
+# from), connects (what the pin reaches on this board), status.
+# tools/check_pins.py reads this file. Keep to this simple YAML shape.
+#
+# ignore_sources skips the input example and the Pip-Boy controls tables. The
+# board carries neither wiring: it takes only the I2C bus on GPIO 2 and 3.
+# Pin 5 reaches the scanner module's interrupt pin and no pin of the Pi. The
+# software does not read it.
+board: terminal-keyboard
+connector: J1
+header: generic
+ignore_sources: [Input example, Pip-Boy controls]
+pins:
+  - pin: 1
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND of M1
+    status: used
+  - pin: 2
+    name: 3V3
+    function: 3V3
+    net: +3V3
+    use: power
+    source: power
+    connects: Supply pin of M1, LED1 and R1 of the caps lock lamp
+    status: used
+  - pin: 3
+    name: GPIO2
+    function: GPIO 2, SDA1
+    net: I2C_SDA
+    use: I2C SDA
+    source: BOARD_SUPPORT.md Pins
+    connects: SDA of M1
+    status: used
+  - pin: 4
+    name: GPIO3
+    function: GPIO 3, SCL1
+    net: I2C_SCL
+    use: I2C SCL
+    source: BOARD_SUPPORT.md Pins
+    connects: SCL of M1
+    status: used
+  - pin: 5
+    name: KBD_INT
+    function: none
+    net: KBD_INT
+    use: scanner interrupt, not read
+    source: BOARD_SUPPORT.md Matrix keyboard
+    connects: Interrupt pin of M1, no pin of the Pi
+    status: used

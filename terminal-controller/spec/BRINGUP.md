@@ -12,6 +12,7 @@ Do each step in order. Stop at the first failure. Use a bench supply with a curr
 |---|---|---|---|
 | 1 | Visual check: polarity of D1 to D4, D10 to D17, C1, C4, C9, C31, the LEDs, U1 to U6 pin 1, the zener. No solder bridges on the SOIC parts. | All parts oriented as the silkscreen shows | None |
 | 2 | No Pi. Resistance from `+3V3`, `+5V`, `V_PROT` to `GND`. | No short. Several kOhm or more. | None |
+| 2a | No Pi. Continuity from J7 pins 7, 13, 15 and 17 to J1 pins 35, 36, 16 and 18. Continuity from J7 pins 8, 14, 16 and 18 to `GND`. Resistance from each signal pin of J7, the odd pins 1 to 17, to `GND` and to the next signal pin. | Each pair continuous. Each signal pin reads open to `GND` and to the next signal pin. The ground pins, the even pins 2 to 18, read continuity with each other. | None |
 | 3 | No Pi. 12 V on J2 with JP1 at 1-2, limit 100 mA. | TP6 about 11.6 V. TP7 near 0 V. LED8 off. Current a few mA. | None |
 | 4 | No Pi. Reverse the supply on J2. | No current. Nothing warms. | None |
 | 5 | No Pi. Fit JP8 briefly. | TP7 follows TP6. LED8 on. Remove JP8. | None |
@@ -31,4 +32,9 @@ Do each step in order. Stop at the first failure. Use a bench supply with a curr
 | 17 | Audio on a Zero, JP9 on GPIO18. Set RV1 to its minimum first, then raise it. The filtered PWM can reach about 1.1 Vrms, more than the amplifier module takes without clipping at its gain (typical, check: module gain from memory, to verify). | Beep, arpeggio and tune on the speaker, without distortion. RV1 sets the volume. | `examples/audio`, keys `b`, `s`, `t` |
 | 18 | Audio on a Pi 3, JP9 on the jack, cable from the Pi's jack to J10. | Same sounds | `examples/audio` |
 | 19 | Each button. The board has no dial. | One press and one release per click. `ev=gpio status=active`. | `examples/input` |
+| 19a | Each knob alone, not plugged in. An ohmmeter from the cable's signal wire to its ground wire, for each of the knob's two lines. Turn one detent at a time. | Each line closes to about 1 kOhm and opens again. | None |
+| 19b | The volume knob on J7 pins 15 to 18. `examples/input` reads 4 transitions per detent, the number SPEC.md section 4.12 fixes for both knobs. | One dial event per detent on dial 0, positive for clockwise. Swap A and B at the plug if the sign is wrong. | `examples/input`, HARDWARE_VALIDATION.md row "Terminal volume knob" |
+| 19c | The brightness knob on J7 pins 13, 14, 7 and 8. Turn it. | No image of the library reads a dial on these pins. `examples/input` reads GPIO 16 as its dial push, so a turn shows presses and releases of `dial_push`. That proves line A and its pull-up only. Line B on GPIO 19 stays untested. | `examples/input`, HARDWARE_VALIDATION.md row "Terminal brightness knob" |
+| 19d | The volume knob turned steadily at about 11 detents per second, both ways, then slowly. | One step per detent, none in the wrong direction | `examples/input` |
+| 19e | The knobs in the terminal's own software. | The volume knob sets the volume and the brightness knob the screen brightness. | Pending: no UOS doc names the knobs yet |
 | 20 | Serial console on J6 with a 3.3 V FTDI cable at 115200 8N1. | `@RC` lines appear, typed keys reach the Pi | Every example |

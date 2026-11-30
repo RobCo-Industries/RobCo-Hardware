@@ -20,6 +20,10 @@ use in `pins.yaml`. The section holds these tables, each with a source name:
   the I2C expander. The checker refuses a table with half an encoder, a
   selector whose positions skip a number or a bit, a position or a pin named
   twice.
+- the terminal knobs, `Terminal knobs`, with the header `Knob | Signal | Pin`.
+  A use reads `<Knob> <Signal>`. The checker refuses a pin that is not
+  `GPIO n`, a GPIO off the 40-pin header, a GPIO named twice by number and a
+  knob with one of signals A and B.
 `ignore_sources` in `pins.yaml` lists source tables to skip: a table name such
 as `Input example` skips the whole table, and `Input example:GPIO16` skips that
 table for GPIO 16 only. On a `pi40` header, every such GPIO and expander bit
@@ -28,6 +32,9 @@ number. The section of the controls table names the expander's address, as in
 "I2C address `0x20`". A board that takes the controls wiring must give its
 expander that address. When BOARD_SUPPORT.md has both the input example and the Pip-Boy
 controls, a board must ignore one of the two tables, or both.
+A knob row is not an alternative to another use of its GPIO. When a board
+ignores neither the knob row nor the other use, the check stops with an input
+error. This covers each GPIO the map lists, and every GPIO on a pi40 header.
 
 `pins.yaml` may describe one expander with three keys, all three or none:
 `expander`, the chip's reference, `expander_address`, its 7-bit I2C address,
@@ -41,7 +48,8 @@ such as `SIG` meets a header net that ends in it, such as `/Controls/SIG`.
 
 Exit codes. With several kinds of difference, the lowest code wins.
     0   no difference
-    2   bad arguments or unreadable input
+    2   bad arguments or unreadable input, a board that takes both wirings, or
+        a knob GPIO with another use that no ignore settles
     10  a header pin or expander line has another net in the netlist
     11  a header pin or expander line is in one of netlist or pins.yaml but
         not in the other, or the expander is not in the netlist
@@ -100,6 +108,7 @@ EXPANDER_PORT_PINS = ("4", "5", "6", "7", "9", "10", "11", "12")
 # Chip pins of the address straps A0, A1 and A2 on the same packages.
 EXPANDER_ADDRESS_PINS = ("1", "2", "3")
 CONTROLS = "Pip-Boy controls"
+KNOBS = "Terminal knobs"
 
 
 class Problem:
@@ -403,6 +412,49 @@ def _controls(table: List[List[str]]) -> Tuple[List[Tuple[int, str]], Dict[int, 
     return gpios, bits
 
 
+def _knobs(table: List[List[str]]) -> List[Tuple[int, str]]:
+    """Read a 'Knob | Signal | Pin' table: [(gpio, use)].
+
+    Raise InputError for a table the software could not serve: a pin that is
+    not 'GPIO n', a GPIO off the 40-pin header, a GPIO named twice, a signal other than A and B,
+    two rows of one signal, or a knob with one of A and B.
+    """
+    gpios: List[Tuple[int, str]] = []
+    seen: Dict[int, str] = {}
+    signals: Dict[str, List[str]] = {}
+    for row in table[1:]:
+        row = (row + ["", "", ""])[:3]
+        knob, signal, pin = row
+        where = f"{KNOBS}: row '{' | '.join(row)}'"
+        use = f"{knob} {signal}" if signal else knob
+        g = re.fullmatch(r"GPIO (\d+)", pin)
+        if not g:
+            raise InputError(f"{where}: the pin is not 'GPIO n'. An expander cannot read an encoder.")
+        gpio = int(g.group(1))
+        if gpio not in HEADER_GPIOS:
+            raise InputError(f"{where}: {pin} is not on the 40-pin header, which has GPIO 0 to 27")
+        if signal not in ("A", "B"):
+            raise InputError(f"{where}: knob '{knob}' has signal {signal or 'none'}. "
+                             "A knob has signals A and B only.")
+        if signal in signals.get(knob, []):
+            raise InputError(f"{where}: knob '{knob}' has two rows of signal {signal}")
+        if gpio in seen:
+            raise InputError(f"{where}: GPIO {gpio} is named twice, also in the row of '{seen[gpio]}'")
+        seen[gpio] = use
+        gpios.append((gpio, use))
+        signals.setdefault(knob, []).append(signal)
+    for knob, sigs in signals.items():
+        if ("A" in sigs) != ("B" in sigs):
+            have, lack = ("A", "B") if "A" in sigs else ("B", "A")
+            raise InputError(f"{KNOBS}: knob '{knob}' has signal {have} and no signal {lack}. "
+                             "An encoder needs both.")
+    return gpios
+
+
+def _is_knobs(head: List[str]) -> bool:
+    return head[:3] == ["Knob", "Signal", "Pin"]
+
+
 def _is_controls(head: List[str]) -> bool:
     return head[:3] == ["Control", "Signal", "Pin"]
 
@@ -496,6 +548,9 @@ def parse_board_support(text: str) -> SoftwareUse:
         elif _is_controls(head):
             for g, use in _controls(table)[0]:
                 add(g, use, CONTROLS)
+        elif _is_knobs(head):
+            for g, use in _knobs(table):
+                add(g, use, KNOBS)
     if not uses:
         raise InputError("no GPIO found in the 'Pins' section")
     return uses
@@ -642,6 +697,25 @@ def check_wiring_choice(pm: PinMap, uses: SoftwareUse) -> None:
                          "A board carries one wiring: list the other in ignore_sources, or both.")
 
 
+def check_knob_conflicts(pm: PinMap, uses: SoftwareUse) -> None:
+    """Raise InputError when a knob line and another use share a GPIO that no ignore settles.
+
+    A knob line is not an alternative: a board that takes a knob row names the
+    knob's use there. Another table's use of that GPIO must then be ignored, or
+    the knob row must. The check covers each GPIO that the map lists, and every
+    GPIO on a pi40 header, where each one must be listed.
+    """
+    listed = {e.gpio for e in pm.pins if e.gpio is not None}
+    for gpio in sorted(uses):
+        wanted = [(u, s) for u, s in uses[gpio] if s not in pm.ignore and f"{s}:GPIO{gpio}" not in pm.ignore]
+        knob = [u for u, s in wanted if s == KNOBS]
+        others = sorted({s for _, s in wanted if s != KNOBS})
+        if knob and others and (gpio in listed or pm.header == "pi40"):
+            raise InputError(f"{pm.board}: GPIO{gpio} is '{knob[0]}' in '{KNOBS}' and has another use in "
+                             f"{', '.join(repr(s) for s in others)}. A board takes one: list "
+                             f"'{others[0]}:GPIO{gpio}' or '{KNOBS}:GPIO{gpio}' in ignore_sources.")
+
+
 def check_shared_nets(pm: PinMap, nl: Optional[netlist_mod.Netlist] = None) -> List[Problem]:
     """Each header GPIO and each expander line has a net of its own.
 
@@ -686,6 +760,7 @@ def run(pins: str, net: Optional[str], board_support: Optional[str]) -> Tuple[in
             text = fh.read()
         uses = parse_board_support(text)
         check_wiring_choice(pm, uses)
+        check_knob_conflicts(pm, uses)
         problems += check_software(pm, uses, parse_expander_uses(text))
         problems += check_controls_address(pm, parse_controls_address(text))
     code = min((p.code for p in problems), default=OK)

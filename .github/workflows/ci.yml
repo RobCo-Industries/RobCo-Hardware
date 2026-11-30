@@ -18,6 +18,8 @@ env:
   # check_pins.py compares each pins.yaml with the software pin table.
   # Relative to the workspace: in a container job github.workspace is the host path.
   ROBCO_BOARD_SUPPORT: robco-core/docs/spec/BOARD_SUPPORT.md
+  # check_keys.py compares each keys.yaml with the software's layout table.
+  ROBCO_KBD_LAYOUT: robco-core/src/lib/kbd_terminal.c
 
 jobs:
   tests:
@@ -28,6 +30,8 @@ jobs:
     env:
       # A missing BOARD_SUPPORT.md fails the test here instead of skipping it.
       ROBCO_REQUIRE_BOARD_SUPPORT: "1"
+      # A missing kbd_terminal.c fails the test here instead of skipping it.
+      ROBCO_REQUIRE_KBD_LAYOUT: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -40,11 +44,14 @@ jobs:
         with:
           repository: RobCo-Industries/RobCo-Core
           path: robco-core
-          sparse-checkout: docs/spec
+          sparse-checkout: |
+            docs/spec
+            src/lib
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - run: test -f "$ROBCO_BOARD_SUPPORT" || { echo "::error::$ROBCO_BOARD_SUPPORT missing after the RobCo-Core checkout"; exit 1; }
+      - run: test -f "$ROBCO_KBD_LAYOUT" || { echo "::error::$ROBCO_KBD_LAYOUT missing after the RobCo-Core checkout"; exit 1; }
       - run: python -m pip install pytest==8.3.4
       - run: python -m pytest -q -rs tests
 
@@ -78,7 +85,9 @@ jobs:
         with:
           repository: RobCo-Industries/RobCo-Core
           path: robco-core
-          sparse-checkout: docs/spec
+          sparse-checkout: |
+            docs/spec
+            src/lib
       - name: Tool versions
         run: |
           mkdir -p "$HOME" "$KICAD_CONFIG_HOME"
@@ -104,6 +113,8 @@ jobs:
         run: tools/build.sh check terminal-controller
       - name: Pip-Boy HAT checks
         run: tools/build.sh check pipboy-hat
+      - name: Terminal keyboard checks
+        run: tools/build.sh check terminal-keyboard
       - name: Schematic PDF, SVG, netlist and BOM
         if: always()
         run: |
