@@ -43,6 +43,8 @@ Every output goes to `build/<board>/`. Run `tools/build.sh` with no command for 
 - ERC finds any violation,
 - a header pin in the netlist differs from `spec/pins.yaml`, or `pins.yaml` gives a GPIO another use than the software,
 - an expander line in the netlist differs from `pins.yaml`, or `pins.yaml` gives an expander bit another use than the software,
+- a knob row of BOARD_SUPPORT.md names a pin that is not a header GPIO or a GPIO that another row names,
+- a GPIO of a terminal knob has another use in BOARD_SUPPORT.md and `ignore_sources` settles neither. A knob line is not an alternative: the board ignores the other use or the knob row,
 - the part and the address pins of the expander do not give `expander_address`, or the checker does not know the part, or a board that takes the controls wiring gives its expander another address than BOARD_SUPPORT.md,
 - two GPIO or expander lines share one net, in the netlist when there is one, or an expander line sits on a rail,
 - the pin table in `spec/SPEC.md` differs from the one `tools/gen_pin_table.py` writes from `pins.yaml`,
