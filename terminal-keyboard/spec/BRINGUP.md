@@ -38,7 +38,7 @@ Wire J1 to the Pi's header as SPEC.md section 4.6 says, and boot `examples/kbd`.
 | 14 | Hold one key. Restart the Pi in a way that keeps the board powered. | No event line for the held key after the restart, and none at its release. A new press types. | `examples/kbd`, row "Handoff" |
 | 15 | Tap each of the 65 keys, by `keys.yaml`. Compare each line with the table "The terminal's layout" of kbd.md in RobCo-Core. | Each key gives the code of its plain column. `SHIFT`, `CTRL`, `ALT` and `LOCK` print no line by themselves. | `examples/kbd` |
 | 16 | Hold `Q`, `W` and `A`, the keys 12, 13 and 22, on rows 1 and 2 and columns 1 and 2. | Codes 113, 119 and 97. No 115: no `s` appears. | `examples/kbd`, rows "Ghost" and "Diodes" |
-| 17 | Hold one key. Measure its row pin at the module socket against `GND`. | Under 0.99 V | None |
+| 17 | Hold one key. Watch its row pin at the module socket against `GND` with an oscilloscope. | Each time the chip pulls the row low through the held key, the low level is under 0.99 V. Between those times the row is high. A multimeter shows only the average of the two, so it cannot judge this step. | None |
 | 18 | The terminal controller on the same bus. Boot `examples/rtc`, then `examples/kbd`. | `@RC stage=rtc ev=scan found=0x20,0x21,0x34,0x68 errors=0`. Then `ev=kbd ... status=active`. | `examples/rtc` and `examples/kbd`, row "Shared bus" |
 
 The board cannot run the checklist's row "Ghost" as written: that row uses four switches without diodes, and every key here has its diode. Step 16 runs the row "Diodes" on the real matrix.
