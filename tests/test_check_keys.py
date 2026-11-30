@@ -1,0 +1,232 @@
+import check_keys as ck
+
+# Four keys of a library text, with their positions, legends as written in C,
+# widths and block rows.
+FOUR = [
+    (1, 0, 0, '` ~', "1", 1),
+    (2, 0, 1, "1 !", "1", 1),
+    (12, 1, 1, "Q", "1", 2),
+    (13, 1, 2, "W", "1", 2),
+]
+LINE_55 = '    K(55, "\\\\ |",   KBD_CHAR(\'\\\\\'),           KBD_CHAR(\'|\'),            KBD_NONE) \\'
+LINE_63 = '    K(63, "\' \\"",   KBD_CHAR(\'\\\'\'),           KBD_CHAR(\'"\'),            KBD_NONE) \\'
+
+
+def lib_text(keys=FOUR, rows=2, cols=9, lamp=9, lines=None, board=True):
+    """A library text: one K() line per key and the kbd_terminal board."""
+    out = ["#define KBD_TERMINAL_KEYS(K) \\"]
+    if lines is None:
+        lines = [f'    K({k:2d}, "{legend}", KBD_CHAR(0), KBD_NONE, KBD_NONE) \\' for k, _, _, legend, _, _ in keys]
+    out += lines
+    out.append("    /* end of the list */")
+    if board:
+        out += ["", "const kbd_board_t kbd_terminal = {", "    .layout = kbd_terminal_layout,",
+                f"    .rows = {rows},", f"    .cols = {cols},", f"    .lamp_col = {lamp},", "};"]
+    return "\n".join(out) + "\n"
+
+
+def keys_text(keys=FOUR, rows=2, cols=9, lamp=9, units="2", gaps="[0, 0]", drop=()):
+    """A keys.yaml text. A key's legend is written between double quotes as given."""
+    out = ["# A test key map.", "board: test", "layout: kbd_terminal", f"rows: {rows}", f"cols: {cols}",
+           f"lamp_col: {lamp}", f"block_units: {units}", f"block_gaps: {gaps}", "keys:"]
+    for k, r, c, legend, w, br in keys:
+        fields = [("key", k), ("row", r), ("col", c), ("legend", f'"{legend}"' if legend is not None else None),
+                  ("width", w), ("block_row", br)]
+        first = True
+        for name, val in fields:
+            if val is None or (k, name) in drop:
+                continue
+            out.append(("  - " if first else "    ") + f"{name}: {val}")
+            first = False
+    return "\n".join(out) + "\n"
+
+
+def replace(keys, key, **change):
+    names = ("key", "row", "col", "legend", "width", "block_row")
+    out = []
+    for entry in keys:
+        if entry[0] == key:
+            entry = tuple(change.get(n, v) for n, v in zip(names, entry))
+        out.append(entry)
+    return out
+
+
+def run(tmp_path, keys, lib=None):
+    kp = tmp_path / "keys.yaml"
+    kp.write_text(keys, encoding="utf-8")
+    lp = None
+    if lib is not None:
+        lp = tmp_path / "kbd_terminal.c"
+        lp.write_text(lib, encoding="utf-8")
+        lp = str(lp)
+    return ck.run(str(kp), lp)
+
+
+def texts(problems):
+    return [p.text for p in problems]
+
+
+def cli(tmp_path, capsys, keys, lib=None):
+    kp = tmp_path / "keys.yaml"
+    kp.write_text(keys, encoding="utf-8")
+    args = ["--keys", str(kp)]
+    if lib is not None:
+        lp = tmp_path / "kbd_terminal.c"
+        lp.write_text(lib, encoding="utf-8")
+        args += ["--layout", str(lp)]
+    code = ck.main(args)
+    out, err = capsys.readouterr()
+    return code, out, err, str(kp)
+
+
+def test_equal_maps_pass(tmp_path, capsys):
+    code, out, err, path = cli(tmp_path, capsys, keys_text(), lib_text())
+    assert (code, err) == (0, "")
+    assert out == f"check_keys: {path}: 4 keys, no difference with the library's layout\n"
+    code, out, err, path = cli(tmp_path, capsys, keys_text())
+    assert (code, err) == (0, "")
+    assert out == f"check_keys: {path}: 4 keys, checked alone\n"
+
+
+def test_wrong_legend_fails(tmp_path):
+    code, problems = run(tmp_path, keys_text(replace(FOUR, 12, legend="DEL")), lib_text())
+    assert code == ck.WRONG_LEGEND == 20
+    assert texts(problems) == ["key 12: the library's legend is 'Q', keys.yaml says 'DEL'"]
+
+
+def test_escaped_legends_compare_equal(tmp_path):
+    keys = [(55, 5, 4, "\\\\ |", "1", 1), (63, 6, 2, "' \\\"", "1", 1)]
+    lib = lib_text(rows=8, lines=[LINE_55, LINE_63])
+    k = keys_text(keys, rows=8, units="2", gaps="[0]")
+    assert run(tmp_path, k, lib) == (ck.OK, [])
+    entries = ck.load_keys(str(tmp_path / "keys.yaml")).keys
+    assert [e.legend for e in entries] == ["\\ |", "' \""]
+    assert ck.parse_layout(lib, "kbd_terminal")[0] == {55: "\\ |", 63: "' \""}
+    # One side decodes \\ and the other spells a lone backslash: they differ.
+    bad = keys_text([(55, 5, 4, "\\\\\\\\ |", "1", 1), keys[1]], rows=8, units="2", gaps="[0]")
+    code, problems = run(tmp_path, bad, lib)
+    assert code == ck.WRONG_LEGEND
+    assert texts(problems) == ["key 55: the library's legend is '\\ |', keys.yaml says '\\\\ |'"]
+    # A backslash before another character is bad input, in either file.
+    for legend in ("\\n", "a\\x"):
+        k = keys_text([(55, 5, 4, legend, "1", None)], rows=8, units="2", gaps="[0]")
+        try:
+            run(tmp_path, k)
+        except ck.InputError as exc:
+            assert "escape" in str(exc)
+        else:
+            raise AssertionError("an unknown escape was accepted: " + legend)
+    k = keys_text([(55, 5, 4, "a", "1", None)], rows=8, units="2", gaps="[0]")
+    try:
+        run(tmp_path, k, lib_text([(55, 5, 4, "\\t", "1", None)], rows=8))
+    except ck.InputError as exc:
+        assert "escape" in str(exc)
+    else:
+        raise AssertionError("an unknown escape in the library was accepted")
+
+
+def test_legend_with_a_hash_is_read_whole(tmp_path):
+    keys = replace(FOUR, 2, legend="3 #")
+    run(tmp_path, keys_text(keys))
+    entries = ck.load_keys(str(tmp_path / "keys.yaml")).keys
+    assert entries[1].legend == "3 #"
+    assert ck.parse_layout(lib_text(keys), "kbd_terminal")[0][2] == "3 #"
+    assert run(tmp_path, keys_text(keys), lib_text(keys)) == (ck.OK, [])
+
+
+def test_missing_and_extra_key_fail(tmp_path):
+    code, problems = run(tmp_path, keys_text(FOUR[:3]), lib_text())
+    assert code == ck.MISSING_KEY == 21
+    assert texts(problems)[0] == "key 13 ('W'): in the library's layout, missing from keys.yaml"
+    extra = FOUR + [(14, 1, 3, "E", "1", None)]
+    code, problems = run(tmp_path, keys_text(extra), lib_text())
+    assert code == ck.MISSING_KEY
+    assert texts(problems) == ["key 14 ('E'): in keys.yaml, not in the library's layout"]
+
+
+def test_row_and_column_must_give_the_key_number(tmp_path):
+    code, problems = run(tmp_path, keys_text(replace(FOUR, 12, col=2)))
+    assert code == ck.WRONG_POSITION == 22
+    assert texts(problems) == ["key 12 ('Q'): row 1 and column 2 give key 13",
+                               "row 1, column 2 holds key 12 ('Q') and key 13 ('W')"]
+    assert [p.code for p in problems] == [22, ck.SHARED_POSITION]
+    assert ck.SHARED_POSITION == 23
+
+
+def test_matrix_must_follow_the_library(tmp_path):
+    code, problems = run(tmp_path, keys_text(rows=1), lib_text())
+    assert code == ck.WRONG_MATRIX == 24
+    assert "rows: the library's kbd_terminal has 2, keys.yaml says 1" in texts(problems)
+    code, problems = run(tmp_path, keys_text(cols=8, lamp=9), lib_text())
+    assert code == ck.WRONG_MATRIX
+    assert texts(problems) == ["cols: the library's kbd_terminal has 9, keys.yaml says 8"]
+    code, problems = run(tmp_path, keys_text(cols=8, lamp=8), lib_text(cols=8))
+    assert code == ck.WRONG_MATRIX
+    assert texts(problems) == ["lamp_col: the library's kbd_terminal has 9, keys.yaml says 8"]
+    outside = sorted(FOUR + [(10, 0, 9, "X", "1", None)])
+    code, problems = run(tmp_path, keys_text(outside))
+    assert code == ck.WRONG_MATRIX
+    assert texts(problems) == ["key 10 ('X'): column 9 is outside the matrix of 2 rows and 9 columns"]
+    low = FOUR + [(21, 2, 0, "LOCK", "1", None)]
+    code, problems = run(tmp_path, keys_text(low))
+    assert texts(problems) == ["key 21 ('LOCK'): row 2 is outside the matrix of 2 rows and 9 columns"]
+    code, problems = run(tmp_path, keys_text(lamp=8))
+    assert code == ck.WRONG_MATRIX
+    assert texts(problems) == ["lamp column 8 is inside the matrix of 9 columns"]
+    code, problems = run(tmp_path, keys_text(lamp=10))
+    assert texts(problems) == ["lamp column 10 is past the chip's 10 columns"]
+    code, problems = run(tmp_path, keys_text(rows=9))
+    assert texts(problems) == ["rows: 9 is more than the chip's 8 rows"]
+    code, problems = run(tmp_path, keys_text(cols=11, lamp=9))
+    assert "cols: 11 is more than the chip's 10 columns" in texts(problems)
+
+
+def test_widths_add_up_in_each_block_row(tmp_path):
+    code, problems = run(tmp_path, keys_text(replace(FOUR, 13, width="3")))
+    assert code == ck.WRONG_WIDTH == 25
+    assert texts(problems) == ["key 13 ('W'): width 3 is no key width",
+                               "block row 2: the widths and the gap add up to 4, not 2"]
+    code, problems = run(tmp_path, keys_text(replace(FOUR, 2, width="1.5")))
+    assert texts(problems) == ["block row 1: the widths and the gap add up to 2.5, not 2"]
+    code, problems = run(tmp_path, keys_text(gaps="[0, 0, 0]"))
+    assert texts(problems) == ["block row 3 has no key"]
+    # A row with its gap passes: 1 + 2.25 and 1 + 1 + 1.25 both make 3.25.
+    keys = replace(FOUR, 2, width="2.25")
+    assert run(tmp_path, keys_text(keys, units="3.25", gaps="[0, 1.25]")) == (ck.OK, [])
+
+
+def test_lowest_code_wins(tmp_path):
+    keys = replace(replace(FOUR, 12, legend="DEL"), 13, width="3")
+    code, problems = run(tmp_path, keys_text(keys), lib_text())
+    assert code == ck.WRONG_LEGEND
+    assert sorted(p.code for p in problems) == [20, 25, 25]
+
+
+def _bad(tmp_path, keys, lib=None):
+    try:
+        run(tmp_path, keys, lib)
+    except ck.InputError as exc:
+        return str(exc)
+    raise AssertionError("bad input was accepted")
+
+
+def test_bad_input_is_exit_code_2(tmp_path, capsys):
+    assert "listed twice" in _bad(tmp_path, keys_text(FOUR + [FOUR[3]]))
+    assert "no 'width'" in _bad(tmp_path, keys_text(drop=[(12, "width")]))
+    assert "double quotes" in _bad(tmp_path, keys_text().replace('"Q"', "Q"))
+    assert "no number" in _bad(tmp_path, keys_text(replace(FOUR, 12, row="one")))
+    assert "no number" in _bad(tmp_path, keys_text(replace(FOUR, 12, width="-1")))
+    assert "rising order" in _bad(tmp_path, keys_text([FOUR[1], FOUR[0]] + FOUR[2:]))
+    assert "outside 1 to 80" in _bad(tmp_path, keys_text(FOUR + [(81, 8, 0, "Z", "1", None)]))
+    assert "listed twice" in _bad(tmp_path, keys_text(), lib_text(FOUR + [FOUR[3]]))
+    assert "block_row 3" in _bad(tmp_path, keys_text(replace(FOUR, 12, block_row=3)))
+    two = lib_text(lines=['    K( 1, "` ~", KBD_NONE, KBD_NONE, KBD_NONE) K( 2, "1 !", KBD_NONE, KBD_NONE, KBD_NONE) \\'])
+    assert "two keys on one line" in _bad(tmp_path, keys_text(), two)
+    assert "kbd_terminal" in _bad(tmp_path, keys_text(), lib_text(board=False))
+    assert "no key line" in _bad(tmp_path, keys_text(), lib_text(lines=[]))
+    assert "form" in _bad(tmp_path, keys_text(), lib_text(lines=["    K(1, Q, KBD_NONE) \\"]))
+    assert ".lamp_col" in _bad(tmp_path, keys_text(), lib_text().replace("    .lamp_col = 9,\n", ""))
+    code, out, err, _ = cli(tmp_path, capsys, keys_text(FOUR + [FOUR[3]]))
+    assert code == 2 and out == ""
+    assert err.startswith("check_keys: error: ")
+    assert ck.main(["--keys", str(tmp_path / "missing.yaml")]) == 2
