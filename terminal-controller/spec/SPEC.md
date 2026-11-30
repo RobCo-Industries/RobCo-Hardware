@@ -715,7 +715,7 @@ The input backend samples the dials on the tick at 100 Hz, so each A or B state 
 
 | Knob | Kind of part | What it must have |
 |---|---|---|
-| Volume knob, brightness knob | Rotary encoder, endless, with a threaded bush for a panel | A known number of transitions per detent. `input_gpio_add_dial()` takes 1, 2 or 4, so the stage's build must name what the part gives. Example: Bourns PEC11R-4215F-S0024, 24 detents, 24 pulses per turn, so one full cycle and 4 transitions per detent, with a push switch (from memory, to verify). |
+| Volume knob, brightness knob | Rotary encoder, endless, with a threaded bush for a panel | One full quadrature cycle per detent, so 4 transitions per detent, for both knobs. `input_gpio_add_dial()` takes 1, 2 or 4. `examples/input` uses 4, as do the Pip-Boy encoders, and a stage of the terminal chain passes 4 for both knobs. A part with 1 or 2 transitions per detent does not suit. Example: Bourns PEC11R-4215F-S0024, 24 detents, 24 pulses per turn, so one full cycle and 4 transitions per detent, with a push switch (from memory, to verify). |
 
 It is the example part of the Pip-Boy spec. Its push stays unwired, as BOARD_SUPPORT.md says. No part is chosen for good and none is bought.
 
@@ -988,7 +988,7 @@ The bring-up and test checklist is in [BRINGUP.md](BRINGUP.md).
 - A door strike current above 200 mA needs an external relay or two paralleled channels.
 - Mains loads: external rated relay modules only, in their own enclosure, wired by a qualified person.
 - Holotape reader: the same SD slot as the Pip-Boy HAT, section 4.12 of its spec, is planned here for the terminal's holotape reader. Decide it with this board's shape.
-- Knobs: whether the encoder bought gives one step per detent with 4 transitions, or needs 2. Its detent count and its pin order.
+- Knobs: whether the encoder bought gives one full cycle, 4 transitions, per detent. Its detent count and its pin order.
 - Knobs: the direction of each knob. A knob that counts the wrong way gets its A and B swapped at its plug.
 - Knobs: bounce on a real contact. A dial line has no debouncer, only the 10 nF.
 - Knobs: how fast a hand can turn a knob before the 100 Hz sampling loses a step.
