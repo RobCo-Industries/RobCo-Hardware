@@ -1,5 +1,5 @@
 """Sheet 1: USB-C 5 V input, BQ24075RGT 1S LiPo charger/power-path,
-always-on 3.0 V SNVS VDD_BAT supply, PMIC_ON_REQ-gated +3V3 buck-boost,
+always-on SNVS VDD_BAT supply (~3.1 V from 3.3 V LDO via D3), PMIC_ON_REQ-gated +3V3 buck-boost,
 and high-side gated VBAT ADC divider.
 
 Spec section 4.1.
@@ -140,10 +140,10 @@ def _lipo_charger(s: Schematic) -> None:
 
 
 def _snvs_rail(s: Schematic) -> None:
-    s.frame("Always-on 3.0 V SNVS RTC / ONOFF rail (VDD_BAT)", (g(10), g(120)), (g(140), g(204)))
-    u3 = s.symbol("Regulator_Linear:MCP1700x-300xxTT", "U3", "MCP1700-3002E", (g(44), g(150)),
+    s.frame("Always-on SNVS RTC / ONOFF rail (VDD_BAT, ~3.1 V after D3)", (g(10), g(120)), (g(140), g(204)))
+    u3 = s.symbol("Regulator_Linear:MCP1700x-330xxTT", "U3", "MCP1700T-3302E/TT", (g(44), g(150)),
                   footprint=SOT23, ref_at=(g(-5), g(-7)), value_at=(g(-5), g(-5)),
-                  description="Low-Iq (1.6 uA) 3.0 V LDO feeding SNVS VDD_BAT from VSYS, SOT-23.")
+                  description="Low-Iq (1.6 uA) 3.3 V LDO feeding SNVS VDD_BAT from VSYS, SOT-23.")
     sideways(s, u3, "3", "VSYS", stub=g(4))
     s.power(u3, "1", "GND", stub=g(3))
     decoupling(s, "C6", "1u", (g(24), g(168)), "VSYS", fp=C0603, desc="U3 input capacitor")
@@ -170,7 +170,7 @@ def _snvs_rail(s: Schematic) -> None:
     decoupling(s, "C8", "10u", (g(78), g(184)), "VDD_BAT", fp=C0805, desc="VDD_BAT bulk decoupling")
     decoupling(s, "C9", "100n", (g(94), g(184)), "VDD_BAT", fp=C0603, desc="VDD_BAT HF decoupling")
     s.power_flag("VDD_BAT", (g(112), g(188)))
-    note(s, "Always-on 3.0 V domain (~30 uA SOM + 1.6 uA LDO).\nBT1 CR1220 optional for RTC retention during LiPo swap.",
+    note(s, "Always-on SNVS domain (~3.05-3.15 V after D3 from 3.3 V LDO; ~30 uA SOM + 1.6 uA LDO).\n3.3 V beats a fresh 3.2 V CR1220 so BT1 only feeds SNVS during a LiPo swap.",
          (g(14), g(200)))
 
 
@@ -192,7 +192,7 @@ def _buck_boost_3v3(s: Schematic) -> None:
     s.global_label(r10, "1", "PMIC_ON_REQ", shape="input", stub=g(4))
     s.label(r10, "2", "BUCK_EN", stub=g(4))
     r11 = res(s, "R11", "1M", (g(206), g(172)),
-              desc="1 MOhm pull-up on TPS63001 EN to 3.0 V VDD_BAT (~2.8 uA off draw; safe for 3.0 V SNVS pad on USB 5 V)")
+              desc="1 MOhm pull-up on TPS63001 EN to VDD_BAT (~3.1 V after D3, ~3.1 uA off draw, safe on USB 5 V)")
     s.power(r11, "1", "VDD_BAT", stub=g(1))
     s.label(r11, "2", "BUCK_EN", stub=g(2))
 

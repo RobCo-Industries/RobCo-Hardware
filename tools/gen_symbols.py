@@ -251,7 +251,7 @@ SYMBOLS = {
     ),
     "VDD_BAT": (
         "power", "+3V3",
-        {"Value": "VDD_BAT", "Description": "Power symbol: always-on 3.0 V SNVS RTC and ONOFF backup rail VDD_BAT."},
+        {"Value": "VDD_BAT", "Description": "Power symbol: always-on SNVS RTC and ONOFF backup rail VDD_BAT, about 3.1 V after D3."},
         {},
         {"status": POWER},
     ),

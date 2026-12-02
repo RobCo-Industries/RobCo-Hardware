@@ -117,7 +117,7 @@ pins:
     status: used
   - pin: 15
     name: FFC_15
-    function: Motor power rail VSYS (3.4 V to 4.4 V, LiPo or USB power path)
+    function: Motor power rail VSYS (3.0 V to 5.5 V, tracks LiPo on battery and USB up to 5.5 V)
     net: VSYS
     use: Reel motor power
     source: Pip-Boy holotape

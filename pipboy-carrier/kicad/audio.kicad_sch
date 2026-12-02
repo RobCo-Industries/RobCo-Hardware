@@ -5409,7 +5409,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "5f2783ef-c03f-5258-8880-a42031621d51")
 		(property "Reference" "R35"
 			(at 76.2 133.35 0)
@@ -5455,7 +5455,7 @@
 				)
 			)
 		)
-		(property "Description" "Sets MAX98357A gain (+9 dB to GND)"
+		(property "Description" "Optional MAX98357A gain strap to GND (DNP = +9 dB default; 0R = +12 dB, 100k = +15 dB)"
 			(at 73.66 134.62 0)
 			(hide yes)
 			(show_name no)

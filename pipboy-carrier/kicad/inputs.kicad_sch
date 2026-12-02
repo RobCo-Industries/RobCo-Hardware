@@ -4166,7 +4166,7 @@
 		)
 		(uuid "04c1077f-4845-5ae0-a783-feeb5fddbc61")
 	)
-	(text "Powered from VSYS (~130 mA @ 3.7 V, PWM-dimmable via PWM7_OUT); <1 uA in SNVS off."
+	(text "Powered from VSYS (~35 mA @ 3.7 V, ~105 mA @ 5 V USB, <=135 mA @ 5.5 V). PWM-dimmable, <1 uA off."
 		(exclude_from_sim no)
 		(at 210.82 242.57 0)
 		(effects
@@ -4175,7 +4175,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1f1d87b0-9c25-5e89-85b5-1887fc9baa73")
+		(uuid "14b4e819-b2ec-503d-90ac-7b663755c473")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x05")
@@ -11007,7 +11007,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7R"
+		(property "Value" "18R"
 			(at 328.93 222.25 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11040,7 +11040,7 @@
 				)
 			)
 		)
-		(property "Description" "4.7 Ohm 1206 (0.25 W) series ballast for external white flashlight LED (~130-250 mA from VSYS)"
+		(property "Description" "18 Ohm 1206 (0.5 W) series ballast for external white flashlight LED (<=135 mA up to 5.5 V VSYS)"
 			(at 325.12 218.44 0)
 			(hide yes)
 			(show_name no)

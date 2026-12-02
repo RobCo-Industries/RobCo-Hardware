@@ -58,8 +58,9 @@ def _speaker_amp(s: Schematic) -> None:
     s.junction((g(56), sd_y))
     s.power(r34, "2", "GND", stub=g(1))
 
-    # GAIN_SLOT (pin 2): 100 kOhm to GND -> +9 dB default gain (safe for 8 Ohm 1 W forearm speaker)
-    r35 = res(s, "R35", "100k", (g(58), u7.pin("2")[1] + g(20)), desc="Sets MAX98357A gain (+9 dB to GND)")
+    # GAIN_SLOT (pin 2): floating (R35 DNP) -> +9 dB default gain; fit 0R for +12 dB or 100k for +15 dB
+    r35 = res(s, "R35", "100k", (g(58), u7.pin("2")[1] + g(20)), dnp=True,
+              desc="Optional MAX98357A gain strap to GND (DNP = +9 dB default; 0R = +12 dB, 100k = +15 dB)")
     s.wire(u7.pin("2"), (g(58), u7.pin("2")[1]), r35.pin("1"))
     s.power(r35, "2", "GND", stub=g(1))
 

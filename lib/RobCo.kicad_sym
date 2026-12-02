@@ -6952,7 +6952,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol: always-on 3.0 V SNVS RTC and ONOFF backup rail VDD_BAT."
+		(property "Description" "Power symbol: always-on SNVS RTC and ONOFF backup rail VDD_BAT, about 3.1 V after D3."
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

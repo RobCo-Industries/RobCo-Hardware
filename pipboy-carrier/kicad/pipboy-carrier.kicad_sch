@@ -55,7 +55,7 @@
 			)
 		)
 	)
-	(text "J1 USB-C 5 V + OTG1 ESD, U2 BQ24075RGT 1S LiPo charger,\nU3 MCP1700 3.0 V SNVS VDD_BAT, U5 TPS63001 +3V3, VBAT ADC."
+	(text "J1 USB-C 5 V + OTG1 ESD, U2 BQ24075RGT 1S LiPo charger,\nU3 MCP1700T-3302E/TT 3.3 V LDO -> VDD_BAT (~3.1 V), U5 TPS63001 +3V3, VBAT ADC."
 		(exclude_from_sim no)
 		(at 24.13 59.69 0)
 		(effects
@@ -64,7 +64,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0018c7cc-eeca-58de-b0f4-bd1d8ffe031f")
+		(uuid "45078550-9c2e-5296-b5f2-091e0309ba8c")
 	)
 	(sheet
 		(at 129.54 53.34)

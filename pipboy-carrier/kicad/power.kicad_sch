@@ -2987,7 +2987,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Regulator_Linear:MCP1700x-300xxTT"
+		(symbol "Regulator_Linear:MCP1700x-330xxTT"
 			(pin_names
 				(offset 0.254)
 			)
@@ -3006,7 +3006,7 @@
 					)
 				)
 			)
-			(property "Value" "MCP1700x-300xxTT"
+			(property "Value" "MCP1700x-330xxTT"
 				(at 0 3.175 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3039,7 +3039,7 @@
 					)
 				)
 			)
-			(property "Description" "250mA Low Quiscent Current LDO, 3.0V output, SOT-23"
+			(property "Description" "250mA Low Quiscent Current LDO, 3.3V output, SOT-23"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3072,7 +3072,7 @@
 					)
 				)
 			)
-			(symbol "MCP1700x-300xxTT_0_1"
+			(symbol "MCP1700x-330xxTT_0_1"
 				(rectangle
 					(start -5.08 1.905)
 					(end 5.08 -5.08)
@@ -3085,7 +3085,7 @@
 					)
 				)
 			)
-			(symbol "MCP1700x-300xxTT_1_1"
+			(symbol "MCP1700x-330xxTT_1_1"
 				(pin power_in line
 					(at 0 -7.62 90)
 					(length 2.54)
@@ -4289,7 +4289,7 @@
 					)
 				)
 			)
-			(property "Description" "Power symbol: always-on 3.0 V SNVS RTC and ONOFF backup rail VDD_BAT."
+			(property "Description" "Power symbol: always-on SNVS RTC and ONOFF backup rail VDD_BAT, about 3.1 V after D3."
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6233,9 +6233,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "7c8ea781-997a-56bc-846a-78385a15b8b2")
+		(uuid "50ab9cfe-1bd5-5409-ad9b-f8d555423243")
 	)
-	(text "Always-on 3.0 V SNVS RTC / ONOFF rail (VDD_BAT)"
+	(text "Always-on SNVS RTC / ONOFF rail (VDD_BAT, ~3.1 V after D3)"
 		(exclude_from_sim no)
 		(at 13.97 151.765 0)
 		(effects
@@ -6246,7 +6246,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "445a45d2-e74f-5427-b8c2-f144d7d8a2e4")
+		(uuid "eaa30012-642d-5f82-ba59-05eed5223fc4")
 	)
 	(wire
 		(pts
@@ -6446,7 +6446,7 @@
 		)
 		(uuid "59c52559-15c6-534b-8b11-7127d47b68f7")
 	)
-	(text "Always-on 3.0 V domain (~30 uA SOM + 1.6 uA LDO).\nBT1 CR1220 optional for RTC retention during LiPo swap."
+	(text "Always-on SNVS domain (~3.05-3.15 V after D3 from 3.3 V LDO; ~30 uA SOM + 1.6 uA LDO).\n3.3 V beats a fresh 3.2 V CR1220 so BT1 only feeds SNVS during a LiPo swap."
 		(exclude_from_sim no)
 		(at 17.78 254 0)
 		(effects
@@ -6455,7 +6455,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "09d0fab4-cd78-5564-b4d2-dfc7e69bc6cd")
+		(uuid "3e794d48-2eb7-5172-8bac-4ce1682d1181")
 	)
 	(rectangle
 		(start 187.96 152.4)
@@ -11650,7 +11650,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Regulator_Linear:MCP1700x-300xxTT")
+		(lib_id "Regulator_Linear:MCP1700x-330xxTT")
 		(at 55.88 190.5 0)
 		(unit 1)
 		(body_style 1)
@@ -11671,7 +11671,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MCP1700-3002E"
+		(property "Value" "MCP1700T-3302E/TT"
 			(at 49.53 184.15 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11704,7 +11704,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-Iq (1.6 uA) 3.0 V LDO feeding SNVS VDD_BAT from VSYS, SOT-23."
+		(property "Description" "Low-Iq (1.6 uA) 3.3 V LDO feeding SNVS VDD_BAT from VSYS, SOT-23."
 			(at 55.88 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -13943,7 +13943,7 @@
 				)
 			)
 		)
-		(property "Description" "1 MOhm pull-up on TPS63001 EN to 3.0 V VDD_BAT (~2.8 uA off draw; safe for 3.0 V SNVS pad on USB 5 V)"
+		(property "Description" "1 MOhm pull-up on TPS63001 EN to VDD_BAT (~3.1 V after D3, ~3.1 uA off draw, safe on USB 5 V)"
 			(at 261.62 218.44 0)
 			(hide yes)
 			(show_name no)

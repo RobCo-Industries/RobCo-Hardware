@@ -29,7 +29,7 @@ BOARD = "Pip-Boy Carrier (MYC-Y6ULX-V2)"
 SHEETS = [
     ("Power, LiPo and SNVS", "power.kicad_sch", "A3", power.draw, (g(18), g(42)),
      "J1 USB-C 5 V + OTG1 ESD, U2 BQ24075RGT 1S LiPo charger,\n"
-     "U3 MCP1700 3.0 V SNVS VDD_BAT, U5 TPS63001 +3V3, VBAT ADC."),
+     "U3 MCP1700T-3302E/TT 3.3 V LDO -> VDD_BAT (~3.1 V), U5 TPS63001 +3V3, VBAT ADC."),
     ("SOM Core and GPIOs", "som_core.kicad_sch", "A3", som_core.draw, (g(102), g(42)),
      "U1A-U1B MYC-Y6ULX-V2 (pads 1-86): power, SNVS, SW1 boot,\n"
      "SW2 reset, USB OTG1, UART1, I2C1, all 7 native controls."),

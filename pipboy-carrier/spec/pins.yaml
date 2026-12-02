@@ -25,7 +25,7 @@ pins:
     net: SOM_POR_B
     use: Hardware reset
     source: MYC-Y6ULX-V2
-    connects: SW2 reset switch, C20 100 nF, TP_POR
+    connects: SW2 reset switch, C20 100 nF, TP11
     status: used
   - pin: 3
     name: PMIC_ON_REQ
@@ -321,7 +321,7 @@ pins:
     net: VDD_BAT
     use: power
     source: power
-    connects: Always-on 3.0 V from U3 MCP1700 + optional BT1 CR1220 via D3 BAT54C
+    connects: Always-on ~3.1 V after D3 BAT54C from U3 MCP1700T-3302E/TT 3.3 V LDO and optional BT1 CR1220
     status: used
   - pin: 40
     name: GPIO1_IO00

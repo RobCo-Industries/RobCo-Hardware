@@ -5,7 +5,7 @@ Run with KiCad's bundled Python, which can import `pcbnew`:
 
 Places all components from the schematic netlist on a narrow 120 x 52 mm
 forearm carrier PCB. The width stays at 52 mm with the MYC-Y6ULX-V2 SOM,
-the vertical 40-pin display FPC, the 14-pin holotape FFC, the MAX98357A I2S
+the vertical 40-pin display FPC, the 18-pin holotape FFC, the MAX98357A I2S
 speaker amp, the Si4735 digital I2S FM/AM/SW tuner with u.FL antenna, and the
 PWM wrist flashlight LED driver on board.
 """
@@ -84,7 +84,7 @@ def build_placement() -> dict[str, Place]:
     # J3 3-pin JST-PH 1S LiPo battery + NTC (left-lower edge)
     pl["J3"] = P(5.2, 36.5, rot=270)
 
-    # SNVS 3.0 V always-on LDO (MCP1700) + BAT54C D3
+    # SNVS always-on 3.3 V LDO (MCP1700T-3302E/TT) + BAT54C D3 -> VDD_BAT (~3.1 V)
     pl["U3"] = P(14.5, 31.5, rot=0)
     pl["D3"] = P(20.0, 31.5, rot=0)
     pl["C6"] = P(13.5, 36.0, rot=0)
@@ -137,7 +137,7 @@ def build_placement() -> dict[str, Place]:
     pl["C20"] = P(82.5, 49.0, rot=0)
     pl["TP11"] = P(78.0, 49.0)
 
-    # ---- Right-upper: Holotape Deck 14-pin FFC J7 + TXS0108E + Soft-start SD_3V3 switch ----
+    # ---- Right-upper: Holotape Deck 18-pin FFC J7 + TXS0108E + Soft-start SD_3V3 switch ----
     pl["J7"] = P(115.2, 16.5, rot=90)
     pl["U4"] = P(85.5, 18.5, rot=0)
     pl["C50"] = P(82.5, 13.0, rot=0)

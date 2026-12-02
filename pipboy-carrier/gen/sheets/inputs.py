@@ -138,12 +138,12 @@ def _mode_buttons_and_flashlight(s: Schematic) -> None:
     s.junction((g(214), q8.pin("1")[1]))
     s.power(r111, "2", "GND", stub=g(1))
 
-    # High-side ballast R113 (4.7 Ohm 1206 0.25 W) from VSYS -> J15 pin 1 (LED+); J15 pin 2 (LED-) -> Q8 drain
+    # High-side ballast R113 (18 Ohm 1206 0.5 W) from VSYS -> J15 pin 1 (LED+); J15 pin 2 (LED-) -> Q8 drain
     j15 = s.symbol("Connector_Generic:Conn_01x02", "J15", "Flashlight LED", (g(284), g(172)),
                    footprint=JST_PH2, ref_at=(g(4), g(-4)), value_at=(g(4), g(4)),
                    description="2-pin JST-PH external wrist flashlight LED header: 1 LED+ (VSYS via R113), 2 LED- (Q8 PWM).")
-    r113 = res(s, "R113", "4.7R", (g(256), j15.pin("1")[1]), horizontal=True, fp=R1206,
-               desc="4.7 Ohm 1206 (0.25 W) series ballast for external white flashlight LED (~130-250 mA from VSYS)")
+    r113 = res(s, "R113", "18R", (g(256), j15.pin("1")[1]), horizontal=True, fp=R1206,
+               desc="18 Ohm 1206 (0.5 W) series ballast for external white flashlight LED (<=135 mA up to 5.5 V VSYS)")
     s.power(r113, "1", "VSYS", stub=g(2))
     s.wire(r113.pin("2"), j15.pin("1"))
     s.label_at("FLASH_LED_P", (g(268), j15.pin("1")[1]))
@@ -151,7 +151,7 @@ def _mode_buttons_and_flashlight(s: Schematic) -> None:
     s.wire(q8.pin("3"), j15.pin("2"))
     s.label_at("FLASH_LED_N", (g(254), j15.pin("2")[1]))
 
-    note(s, "Powered from VSYS (~130 mA @ 3.7 V, PWM-dimmable via PWM7_OUT); <1 uA in SNVS off.",
+    note(s, "Powered from VSYS (~35 mA @ 3.7 V, ~105 mA @ 5 V USB, <=135 mA @ 5.5 V). PWM-dimmable, <1 uA off.",
          (g(166), g(191)))
 
 

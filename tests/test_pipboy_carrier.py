@@ -120,6 +120,7 @@ def test_external_flashlight_pwm_mosfet_driver_and_header():
     assert short(net_of("R110", "2")) == short(net_of("Q8", "1"))
     assert short(net_of("R111", "1")) == short(net_of("Q8", "1")) and short(net_of("R111", "2")) == "GND"
     assert short(net_of("Q8", "2")) == "GND"
+    assert parts()["R113"].value == "18R"
     assert short(net_of("R113", "1")) == "VSYS" and short(net_of("R113", "2")) == short(net_of("J15", "1"))
     assert short(net_of("Q8", "3")) == short(net_of("J15", "2"))
 
@@ -155,7 +156,7 @@ def test_lipo_charger_and_ntc_battery_header():
 
 
 def test_snvs_always_on_domain_and_coin_cell_or_ing():
-    assert parts()["U3"].value == "MCP1700-3002E"
+    assert parts()["U3"].value == "MCP1700T-3302E/TT"
     assert net_of("U3", "3") == "VSYS" and net_of("U3", "1") == "GND"
     # Dual-Schottky BAT54C D3 ORs U3 output and BT1 coin cell into VDD_BAT
     assert parts()["D3"].value == "BAT54C"
@@ -174,7 +175,7 @@ def test_gated_3v3_buck_boost_controlled_by_pmic_on_req():
     # PMIC_ON_REQ (U1 pad 3) -> R10 -> U5 EN (pin 6)
     assert ("U1", "3") in nodes("PMIC_ON_REQ") and ("R10", "1") in nodes("PMIC_ON_REQ")
     assert net_of("R10", "2") == net_of("U5", "6")
-    # R11 pulls BUCK_EN up to 3.0 V VDD_BAT via 1 MOhm (~2.8 uA off draw; never pulls 3 V SNVS pad to 5 V VSYS)
+    # R11 pulls BUCK_EN up to VDD_BAT (~3.1 V after D3) via 1 MOhm (~3.1 uA off draw; never pulls SNVS pad to 5 V VSYS)
     assert parts()["R11"].value == "1M"
     assert net_of("R11", "1") == "VDD_BAT" and net_of("R11", "2") == net_of("U5", "6")
     # Inductor L1 across pins 4 and 2
@@ -278,6 +279,9 @@ def test_max98357a_i2s_sai1_vsys_and_hardware_shutdown():
     assert ("U1", "83") in nodes("AUDIO_SD") and ("R33", "1") in nodes("AUDIO_SD")
     assert net_of("R33", "2") == net_of("U7", "4")
     assert net_of("R34", "1") == net_of("U7", "4") and net_of("R34", "2") == "GND"
+    # GAIN_SLOT (pin 2): R35 DNP leaves pin floating for +9 dB default (0R=+12 dB, 100k=+15 dB)
+    assert parts()["R35"].dnp
+    assert net_of("R35", "1") == net_of("U7", "2") and net_of("R35", "2") == "GND"
     # Bridge speaker output via FB1/FB2 to J6, neither side shorted to GND
     assert net_of("J6", "1") == net_of("FB1", "2") and net_of("J6", "2") == net_of("FB2", "2")
     assert net_of("J6", "1") != "GND" and net_of("J6", "2") != "GND"
@@ -311,7 +315,7 @@ def test_holotape_usdhc1_txs0108e_isolation_and_ffc_pinout():
     assert parts()["R54"].value == "22R"
     assert net_of("R54", "1") == net_of("U4", "20")
     assert net_of("R54", "2") == net_of("J7", "4")
-    # Exact 14-pin FFC pinout matching pipboy-holotape J1 (GND flanking SD_CLK)
+    # Exact 18-pin FFC pinout matching pipboy-holotape J1 (GND flanking SD_CLK)
     want_ffc = {
         "1": "SD_3V3", "2": "SD_3V3", "3": "GND", "4": "SD_CLK", "5": "GND",
         "6": "SD_CMD", "7": "SD_DAT0", "8": "SD_DAT1", "9": "GND",

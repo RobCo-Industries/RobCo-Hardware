@@ -175,7 +175,7 @@ def build() -> Schematic:
         description="1.8 A bidirectional brushed DC H-bridge for the holotape reels, "
                     "WSON-8. ~SLEEP follows SD_3V3, so it sleeps below 120 nA when idle.",
     )
-    # VM (pin 1) and VCC (pin 8) both powered from VSYS (3.4-4.4 V; VIH = 0.5*VCC <= 2.2 V)
+    # VM (pin 1) and VCC (pin 8) both powered from VSYS (3.0-5.5 V; VIH = 0.5*VCC <= 2.75 V < 3.3 V)
     s.power(u3, "1", "VSYS", stub=g(3))
     s.power(u3, "8", "VSYS", stub=g(5))
     # GND pins 4 & 9 stacked at bottom

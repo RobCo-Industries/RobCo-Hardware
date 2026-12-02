@@ -18667,7 +18667,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7R"
+		(property "Value" "18R"
 			(at 0 1.83 0)
 			(layer "F.Fab")
 			(uuid "f3e5be12-485f-5bc4-b3aa-fa332004eaad")
@@ -19263,7 +19263,7 @@
 				)
 			)
 		)
-		(property "Value" "MCP1700-3002E"
+		(property "Value" "MCP1700T-3302E/TT"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(uuid "5c00672a-7a38-58f7-9a98-21a988aa433a")
