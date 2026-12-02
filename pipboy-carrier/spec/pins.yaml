@@ -1,0 +1,1133 @@
+# Pad map of the Pip-Boy Carrier Board (MYIR MYC-Y6ULX-V2 SOM, U1).
+# One entry per pad (1 to 140) of U1, the 140-pad castellated SOM.
+# Source: SPEC.md section 3, which tools/gen_pin_table.py writes from this file.
+# MYIR MYC-Y6ULX Pin List Ver 1.3 (2018-05-18).
+#
+# header: generic because this board hosts an i.MX 6ULL SOM rather than a 40-pin
+# Raspberry Pi header. ignore_sources skips the Raspberry Pi wiring tables in
+# BOARD_SUPPORT.md (Input example, Pip-Boy controls, Terminal knobs).
+board: pipboy-carrier
+connector: U1
+header: generic
+ignore_sources: [Input example, Pip-Boy controls, Terminal knobs]
+pins:
+  - pin: 1
+    name: ONOFF
+    function: ONOFF (SNVS wake / forced off)
+    net: PWR_ONOFF
+    use: Power button hardware wake
+    source: Pip-Boy carrier
+    connects: D5 anode 1 (BAT54C) to J12 pin 3 power button
+    status: used
+  - pin: 2
+    name: POR_B
+    function: POR_B (10 kOhm pull-up on SOM)
+    net: SOM_POR_B
+    use: Hardware reset
+    source: MYC-Y6ULX-V2
+    connects: SW2 reset switch, C20 100 nF, TP_POR
+    status: used
+  - pin: 3
+    name: PMIC_ON_REQ
+    function: PMIC_ON_REQ (SNVS power enable)
+    net: PMIC_ON_REQ
+    use: Main 3.3 V buck-boost enable
+    source: MYC-Y6ULX-V2
+    connects: R10 1 kOhm to U5 TPS63001 EN, R11 1 MOhm to VDD_BAT, TP7
+    status: used
+  - pin: 4
+    name: BOOT_MODE0
+    function: BOOT_MODE0 (10 kOhm pull-up on SOM)
+    net: BOOT_MODE0
+    use: Boot mode bit 0 (low = internal boot)
+    source: MYC-Y6ULX-V2
+    connects: SW1 pos 1 via R20 1 kOhm to GND
+    status: used
+  - pin: 5
+    name: BOOT_MODE1
+    function: BOOT_MODE1 (10 kOhm pull-up on SOM)
+    net: BOOT_MODE1
+    use: Boot mode bit 1 (low = serial downloader)
+    source: MYC-Y6ULX-V2
+    connects: SW1 pos 2 via R21 1 kOhm to GND
+    status: used
+  - pin: 6
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 7
+    name: SNVS_TAMPER8
+    function: SNVS_TAMPER8
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 8
+    name: SNVS_TAMPER7
+    function: SNVS_TAMPER7
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 9
+    name: SNVS_TAMPER6
+    function: SNVS_TAMPER6
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 10
+    name: SNVS_TAMPER5
+    function: SNVS_TAMPER5
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 11
+    name: SNVS_TAMPER4
+    function: SNVS_TAMPER4
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 12
+    name: SNVS_TAMPER3
+    function: SNVS_TAMPER3
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 13
+    name: SNVS_TAMPER2
+    function: SNVS_TAMPER2
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 14
+    name: SNVS_TAMPER1
+    function: SNVS_TAMPER1
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 15
+    name: SNVS_TAMPER0
+    function: SNVS_TAMPER0
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 16
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 17
+    name: JTAG_TCK
+    function: JTAG_TCK
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 18
+    name: JTAG_TDI
+    function: JTAG_TDI
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 19
+    name: JTAG_NTRST
+    function: JTAG_NTRST
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 20
+    name: JTAG_TMS
+    function: JTAG_TMS
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 21
+    name: JTAG_TDO
+    function: JTAG_TDO
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 22
+    name: JTAG_MOD
+    function: JTAG_MOD
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 23
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 24
+    name: USB_OTG2_VBUS
+    function: USB_OTG2_VBUS
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 25
+    name: USB_OTG1_VBUS
+    function: USB_OTG1_VBUS
+    net: VBUS_5V
+    use: USB-C VBUS detect
+    source: MYC-Y6ULX-V2
+    connects: Protected USB-C 5 V rail after F1 and D1
+    status: used
+  - pin: 26
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 27
+    name: USB_OTG2_DP
+    function: USB_OTG2_DP
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 28
+    name: USB_OTG2_DN
+    function: USB_OTG2_DN
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 29
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 30
+    name: USB_OTG1_DN
+    function: USB_OTG1_DN
+    net: USB_DN
+    use: USB OTG1 D- (SDP rescue and sync)
+    source: MYC-Y6ULX-V2
+    connects: U9 USBLC6-2SC6 ESD to J1 USB-C D-
+    status: used
+  - pin: 31
+    name: USB_OTG1_DP
+    function: USB_OTG1_DP
+    net: USB_DP
+    use: USB OTG1 D+ (SDP rescue and sync)
+    source: MYC-Y6ULX-V2
+    connects: U9 USBLC6-2SC6 ESD to J1 USB-C D+
+    status: used
+  - pin: 32
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 33
+    name: CLK1_N
+    function: CLK1_N
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 34
+    name: CLK1_P
+    function: CLK1_P
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 35
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 36
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 37
+    name: VDD_3V3
+    function: VDD_3V3 (3.3 V main SOM supply)
+    net: +3V3
+    use: power
+    source: power
+    connects: Main gated +3V3 rail from U5 TPS63001, C21-C23 decoupling
+    status: used
+  - pin: 38
+    name: VDD_3V3
+    function: VDD_3V3 (3.3 V main SOM supply)
+    net: +3V3
+    use: power
+    source: power
+    connects: Joined to pad 37 on +3V3
+    status: used
+  - pin: 39
+    name: VDD_BAT
+    function: VDD_BAT (SNVS RTC backup supply)
+    net: VDD_BAT
+    use: power
+    source: power
+    connects: Always-on 3.0 V from U3 MCP1700 + optional BT1 CR1220 via D3 BAT54C
+    status: used
+  - pin: 40
+    name: GPIO1_IO00
+    function: GPIO1_IO00 / ADC1_IN0
+    net: VBAT_ADC
+    use: Battery voltage ADC sense
+    source: Pip-Boy carrier
+    connects: Gated 100 kOhm / 100 kOhm divider R12, R13 via Q6, C14
+    status: used
+  - pin: 41
+    name: GPIO1_IO01
+    function: GPIO1_IO01 (ALT5)
+    net: BAT_SENSE_EN
+    use: Battery divider enable
+    source: Pip-Boy carrier
+    connects: Q7 MMBT3904 base via R14 to gate Q6 battery divider
+    status: used
+  - pin: 42
+    name: GPIO1_IO02
+    function: GPIO1_IO02 / I2C1_SCL (ALT0)
+    net: I2C1_SCL
+    use: I2C1 SCL
+    source: Pip-Boy carrier
+    connects: J13 pin 4 expansion header, R70 2.2 kOhm pull-up, TP9
+    status: used
+  - pin: 43
+    name: GPIO1_IO03
+    function: GPIO1_IO03 / I2C1_SDA (ALT0)
+    net: I2C1_SDA
+    use: I2C1 SDA
+    source: Pip-Boy carrier
+    connects: J13 pin 3 expansion header, R71 2.2 kOhm pull-up, TP8
+    status: used
+  - pin: 44
+    name: GPIO1_IO04
+    function: GPIO1_IO04 (ALT5)
+    net: CHG_STAT_N
+    use: LiPo charger /CHG status
+    source: Pip-Boy carrier
+    connects: U2 BQ24075RGT pin 9 /CHG, R7 10 kOhm pull-up to +3V3
+    status: used
+  - pin: 45
+    name: GPIO1_IO05
+    function: GPIO1_IO05 (ALT5)
+    net: PG_STAT_N
+    use: USB power good /PGOOD status
+    source: Pip-Boy carrier
+    connects: U2 BQ24075RGT pin 7 /PGOOD, R8 10 kOhm pull-up to +3V3
+    status: used
+  - pin: 46
+    name: MDIO
+    function: MDIO
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 47
+    name: MDC
+    function: MDC
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 48
+    name: GPIO1_IO08
+    function: GPIO1_IO08 / PWM1_OUT (ALT0)
+    net: LCD_BL_PWM
+    use: Display backlight PWM
+    source: Pip-Boy carrier
+    connects: U6 TPS61165DBV CTRL pin, R28 10 kOhm pull-down
+    status: used
+  - pin: 49
+    name: GPIO1_IO09
+    function: GPIO1_IO09 (ALT5)
+    net: BTN_PWR_SENS
+    use: Power button software sense
+    source: Pip-Boy carrier
+    connects: D5 anode 2 (BAT54C) to J12 pin 3, R49 10 kOhm pull-up to +3V3
+    status: used
+  - pin: 50
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 51
+    name: UART1_TXD
+    function: UART1_TXD (ALT0)
+    net: UART_TX
+    use: Debug console TXD
+    source: MYC-Y6ULX-V2
+    connects: J4 pin 5 via R72 470 Ohm
+    status: used
+  - pin: 52
+    name: UART1_RXD
+    function: UART1_RXD (ALT0)
+    net: UART_RX
+    use: Debug console RXD
+    source: MYC-Y6ULX-V2
+    connects: J4 pin 4 via R73 470 Ohm
+    status: used
+  - pin: 53
+    name: UART1_RTS
+    function: UART1_RTS / GPIO1_IO19 (ALT5)
+    net: LIST_A
+    use: List knob A
+    source: Pip-Boy controls
+    connects: J5 pin 1 via R40 1 kOhm, C40 10 nF, R80 10 kOhm pull-up
+    status: used
+  - pin: 54
+    name: UART1_CTS
+    function: UART1_CTS / GPIO1_IO18 (ALT5)
+    net: LIST_B
+    use: List knob B
+    source: Pip-Boy controls
+    connects: J5 pin 3 via R41 1 kOhm, C41 10 nF, R81 10 kOhm pull-up
+    status: used
+  - pin: 55
+    name: UART2_TXD
+    function: UART2_TXD / GPIO1_IO20 (ALT5)
+    net: LIST_PUSH
+    use: List knob Push
+    source: Pip-Boy controls
+    connects: J5 pin 4 via R48 1 kOhm, C48 10 nF, R82 10 kOhm pull-up
+    status: used
+  - pin: 56
+    name: UART2_RXD
+    function: UART2_RXD / GPIO1_IO21 (ALT5)
+    net: SUB_A
+    use: Submenu wheel A
+    source: Pip-Boy controls
+    connects: J8 pin 1 via R42 1 kOhm, C42 10 nF, R83 10 kOhm pull-up
+    status: used
+  - pin: 57
+    name: UART2_RTS
+    function: UART2_RTS / GPIO1_IO23 (ALT5)
+    net: SUB_B
+    use: Submenu wheel B
+    source: Pip-Boy controls
+    connects: J8 pin 3 via R43 1 kOhm, C43 10 nF, R84 10 kOhm pull-up
+    status: used
+  - pin: 58
+    name: UART2_CTS
+    function: UART2_CTS / GPIO1_IO22 (ALT5)
+    net: TUNE_A
+    use: Radio tuner A
+    source: Pip-Boy controls
+    connects: J9 pin 1 via R44 1 kOhm, C44 10 nF, R85 10 kOhm pull-up
+    status: used
+  - pin: 59
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 60
+    name: UART3_TXD
+    function: UART3_TXD / GPIO1_IO24 (ALT5)
+    net: TUNE_B
+    use: Radio tuner B
+    source: Pip-Boy controls
+    connects: J9 pin 3 via R45 1 kOhm, C45 10 nF, R86 10 kOhm pull-up
+    status: used
+  - pin: 61
+    name: UART3_RXD
+    function: UART3_RXD / GPIO1_IO25 (ALT5)
+    net: VOL_A
+    use: Volume wheel A
+    source: Pip-Boy controls
+    connects: J10 pin 1 via R46 1 kOhm, C46 10 nF, R87 10 kOhm pull-up
+    status: used
+  - pin: 62
+    name: UART3_RTS
+    function: UART3_RTS / GPIO1_IO27 (ALT5)
+    net: VOL_B
+    use: Volume wheel B
+    source: Pip-Boy controls
+    connects: J10 pin 3 via R47 1 kOhm, C47 10 nF, R88 10 kOhm pull-up
+    status: used
+  - pin: 63
+    name: UART3_CTS
+    function: UART3_CTS / GPIO1_IO26 (ALT5)
+    net: MODE_0
+    use: Mode selector Position 0, STAT
+    source: Pip-Boy controls
+    connects: J11 pin 2 via R90 1 kOhm, R95 10 kOhm pull-up
+    status: used
+  - pin: 64
+    name: UART4_TXD
+    function: UART4_TXD / GPIO1_IO28 (ALT5)
+    net: MODE_1
+    use: Mode selector Position 1, INV
+    source: Pip-Boy controls
+    connects: J11 pin 3 via R91 1 kOhm, R96 10 kOhm pull-up
+    status: used
+  - pin: 65
+    name: UART4_RXD
+    function: UART4_RXD / GPIO1_IO29 (ALT5)
+    net: MODE_2
+    use: Mode selector Position 2, DATA
+    source: Pip-Boy controls
+    connects: J11 pin 4 via R92 1 kOhm, R97 10 kOhm pull-up
+    status: used
+  - pin: 66
+    name: UART5_TXD
+    function: UART5_TXD / GPIO1_IO30 (ALT5)
+    net: MODE_3
+    use: Mode selector Position 3, MAP
+    source: Pip-Boy controls
+    connects: J11 pin 5 via R93 1 kOhm, R98 10 kOhm pull-up
+    status: used
+  - pin: 67
+    name: UART5_RXD
+    function: UART5_RXD / GPIO1_IO31 (ALT5)
+    net: MODE_4
+    use: Mode selector Position 4, RADIO
+    source: Pip-Boy controls
+    connects: J11 pin 6 via R94 1 kOhm, R99 10 kOhm pull-up
+    status: used
+  - pin: 68
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 69
+    name: ETH1_LED1
+    function: ETH1_LED1
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 70
+    name: ETH1_LED2
+    function: ETH1_LED2
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 71
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 72
+    name: ETH1_TXN
+    function: ETH1_TXN
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 73
+    name: ETH1_TXP
+    function: ETH1_TXP
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 74
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 75
+    name: ETH1_RXN
+    function: ETH1_RXN
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 76
+    name: ETH1_RXP
+    function: ETH1_RXP
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 77
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 78
+    name: ENET2_TX_CLK
+    function: ENET2_TX_CLK / GPIO2_IO14 (ALT5)
+    net: BTN_LIGHT
+    use: Flashlight button
+    source: Pip-Boy controls
+    connects: J12 pin 2 via R100 1 kOhm, R101 10 kOhm pull-up
+    status: used
+  - pin: 79
+    name: ENET2_RXD0
+    function: ENET2_RXD0 / GPIO2_IO08 (ALT5)
+    net: HOLO_PWR
+    use: Holotape slot power enable
+    source: Holotape slot
+    connects: Q5 base divider R65/R69 driving Q4 SD_3V3 switch, R64 10 kOhm pull-down
+    status: used
+  - pin: 80
+    name: ENET2_CRS_DV
+    function: ENET2_CRS_DV / GPIO2_IO10 (ALT5)
+    net: HOLO_BUS
+    use: Holotape bus isolator OE
+    source: Holotape slot
+    connects: U4 TXS0108EPW OE pin, R63 10 kOhm pull-down
+    status: used
+  - pin: 81
+    name: ENET2_RXER
+    function: ENET2_RXER / GPIO2_IO15 (ALT5)
+    net: HOLO_CD
+    use: Holotape card detect
+    source: Holotape slot
+    connects: J7 18-pin FFC pin 12 (to pipboy-holotape SW1 -> J2 pogo pin 11), R58 10 kOhm pull-up to +3V3
+    status: used
+  - pin: 82
+    name: ENET2_RXD1
+    function: ENET2_RXD1 / GPIO2_IO09 (ALT5)
+    net: HOLO_WP
+    use: Holotape write protect
+    source: Holotape slot
+    connects: J7 18-pin FFC pin 13 (to pipboy-holotape J2 pogo pin 12), R59 10 kOhm pull-up to +3V3
+    status: used
+  - pin: 83
+    name: ENET2_TXEN
+    function: ENET2_TXEN / GPIO2_IO13 (ALT5)
+    net: AUDIO_SD
+    use: Audio amplifier shutdown / enable
+    source: Pip-Boy carrier
+    connects: U7 MAX98357A ~SD_MODE via R33 100 kOhm, R34 100 kOhm pull-down
+    status: used
+  - pin: 84
+    name: ENET2_TXD1
+    function: ENET2_TXD1
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 85
+    name: ENET2_TXD0
+    function: ENET2_TXD0
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 86
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 87
+    name: LCD_DATA0
+    function: LCD_DATA0 (ALT0, RGB565 B0)
+    net: LCD_DATA0
+    use: Display Blue bit 0
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN1 33 Ohm
+    status: used
+  - pin: 88
+    name: LCD_DATA1
+    function: LCD_DATA1 (ALT0, RGB565 B1)
+    net: LCD_DATA1
+    use: Display Blue bit 1
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN1 33 Ohm
+    status: used
+  - pin: 89
+    name: LCD_DATA2
+    function: LCD_DATA2 (ALT0, RGB565 B2)
+    net: LCD_DATA2
+    use: Display Blue bit 2
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN1 33 Ohm
+    status: used
+  - pin: 90
+    name: LCD_DATA3
+    function: LCD_DATA3 (ALT0, RGB565 B3)
+    net: LCD_DATA3
+    use: Display Blue bit 3
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN1 33 Ohm
+    status: used
+  - pin: 91
+    name: LCD_DATA4
+    function: LCD_DATA4 (ALT0, RGB565 B4)
+    net: LCD_DATA4
+    use: Display Blue bit 4
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN2 33 Ohm
+    status: used
+  - pin: 92
+    name: LCD_DATA5
+    function: LCD_DATA5 (ALT0, RGB565 G0)
+    net: LCD_DATA5
+    use: Display Green bit 0
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN2 33 Ohm
+    status: used
+  - pin: 93
+    name: LCD_DATA6
+    function: LCD_DATA6 (ALT0, RGB565 G1)
+    net: LCD_DATA6
+    use: Display Green bit 1
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN2 33 Ohm
+    status: used
+  - pin: 94
+    name: LCD_DATA7
+    function: LCD_DATA7 (ALT0, RGB565 G2)
+    net: LCD_DATA7
+    use: Display Green bit 2
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN2 33 Ohm
+    status: used
+  - pin: 95
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 96
+    name: LCD_DATA8
+    function: LCD_DATA8 (ALT0, RGB565 G3)
+    net: LCD_DATA8
+    use: Display Green bit 3
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN3 33 Ohm
+    status: used
+  - pin: 97
+    name: LCD_DATA9
+    function: LCD_DATA9 (ALT0, RGB565 G4)
+    net: LCD_DATA9
+    use: Display Green bit 4
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN3 33 Ohm
+    status: used
+  - pin: 98
+    name: LCD_DATA10
+    function: LCD_DATA10 (ALT0, RGB565 G5)
+    net: LCD_DATA10
+    use: Display Green bit 5
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN3 33 Ohm
+    status: used
+  - pin: 99
+    name: LCD_DATA11
+    function: LCD_DATA11 (ALT0, RGB565 R0)
+    net: LCD_DATA11
+    use: Display Red bit 0
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN3 33 Ohm
+    status: used
+  - pin: 100
+    name: LCD_DATA12
+    function: LCD_DATA12 (ALT0, RGB565 R1)
+    net: LCD_DATA12
+    use: Display Red bit 1
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN4 33 Ohm
+    status: used
+  - pin: 101
+    name: LCD_DATA13
+    function: LCD_DATA13 (ALT0, RGB565 R2)
+    net: LCD_DATA13
+    use: Display Red bit 2
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN4 33 Ohm
+    status: used
+  - pin: 102
+    name: LCD_DATA14
+    function: LCD_DATA14 (ALT0, RGB565 R3)
+    net: LCD_DATA14
+    use: Display Red bit 3
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN4 33 Ohm
+    status: used
+  - pin: 103
+    name: LCD_DATA15
+    function: LCD_DATA15 (ALT0, RGB565 R4)
+    net: LCD_DATA15
+    use: Display Red bit 4
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC via RN4 33 Ohm
+    status: used
+  - pin: 104
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 105
+    name: LCD_DATA16
+    function: LCD_DATA16
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 106
+    name: LCD_DATA17
+    function: LCD_DATA17
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 107
+    name: LCD_DATA18
+    function: LCD_DATA18
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 108
+    name: LCD_DATA19
+    function: LCD_DATA19
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 109
+    name: LCD_DATA20
+    function: LCD_DATA20
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 110
+    name: LCD_DATA21
+    function: LCD_DATA21
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 111
+    name: LCD_DATA22
+    function: LCD_DATA22
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 112
+    name: LCD_DATA23
+    function: LCD_DATA23
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 113
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 114
+    name: LCD_RESET
+    function: LCD_RESET (ALT0)
+    net: LCD_RESET
+    use: Display panel reset
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC pin 33, R26 10 kOhm pull-down
+    status: used
+  - pin: 115
+    name: LCD_VSYNC
+    function: LCD_VSYNC (ALT0)
+    net: LCD_VSYNC
+    use: Display vertical sync
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC pin 35 via RN5 33 Ohm
+    status: used
+  - pin: 116
+    name: LCD_HSYNC
+    function: LCD_HSYNC (ALT0)
+    net: LCD_HSYNC
+    use: Display horizontal sync
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC pin 34 via RN5 33 Ohm
+    status: used
+  - pin: 117
+    name: LCD_DE
+    function: LCD_DE (ALT0)
+    net: LCD_DE
+    use: Display data enable
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC pin 36 via RN5 33 Ohm
+    status: used
+  - pin: 118
+    name: LCD_PCLK
+    function: LCD_PCLK (ALT0)
+    net: LCD_PCLK
+    use: Display pixel clock
+    source: eLCDIF RGB565
+    connects: J2 40-pin FPC pin 32 via RN5 33 Ohm
+    status: used
+  - pin: 119
+    name: NAND_DQS
+    function: NAND_DQS
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 120
+    name: NAND_CE1
+    function: NAND_CE1
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 121
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 122
+    name: SD1_DATA3
+    function: SD1_DATA3 / USDHC1_DATA3 (ALT0)
+    net: SD1_DATA3
+    use: Holotape SD DAT3
+    source: Holotape slot
+    connects: U4 TXS0108EPW A6 to J7 FFC pin 11 SD_DAT3
+    status: used
+  - pin: 123
+    name: SD1_DATA2
+    function: SD1_DATA2 / USDHC1_DATA2 (ALT0)
+    net: SD1_DATA2
+    use: Holotape SD DAT2
+    source: Holotape slot
+    connects: U4 TXS0108EPW A5 to J7 FFC pin 10 SD_DAT2
+    status: used
+  - pin: 124
+    name: SD1_DATA1
+    function: SD1_DATA1 / USDHC1_DATA1 (ALT0)
+    net: SD1_DATA1
+    use: Holotape SD DAT1
+    source: Holotape slot
+    connects: U4 TXS0108EPW A4 to J7 FFC pin 8 SD_DAT1
+    status: used
+  - pin: 125
+    name: SD1_DATA0
+    function: SD1_DATA0 / USDHC1_DATA0 (ALT0)
+    net: SD1_DATA0
+    use: Holotape SD DAT0
+    source: Holotape slot
+    connects: U4 TXS0108EPW A3 to J7 FFC pin 7 SD_DAT0
+    status: used
+  - pin: 126
+    name: SD1_CMD
+    function: SD1_CMD / USDHC1_CMD (ALT0)
+    net: SD1_CMD
+    use: Holotape SD CMD
+    source: Holotape slot
+    connects: U4 TXS0108EPW A2 to J7 FFC pin 6 SD_CMD
+    status: used
+  - pin: 127
+    name: SD1_CLK
+    function: SD1_CLK / USDHC1_CLK (ALT0)
+    net: SD1_CLK
+    use: Holotape SD CLK
+    source: Holotape slot
+    connects: U4 TXS0108EPW A1 to J7 FFC pin 4 SD_CLK via R54 22 Ohm
+    status: used
+  - pin: 128
+    name: GND
+    function: GND
+    net: GND
+    use: ground
+    source: ground
+    connects: GND
+    status: used
+  - pin: 129
+    name: CSI_DATA7
+    function: CSI_DATA7 / SAI1_TX_DATA (ALT6)
+    net: I2S_DOUT
+    use: I2S audio data out
+    source: Pip-Boy audio P5
+    connects: U7 MAX98357A DIN via R32 22 Ohm
+    status: used
+  - pin: 130
+    name: CSI_DATA6
+    function: CSI_DATA6 / SAI1_RX_DATA (ALT6)
+    net: I2S_DIN
+    use: I2S FM tuner audio in
+    source: Pip-Boy FM radio
+    connects: U8 Si4735-D60-GU DOUT via R105 22 Ohm
+    status: used
+  - pin: 131
+    name: CSI_DATA5
+    function: CSI_DATA5 / SAI1_TX_BCLK (ALT6)
+    net: I2S_BCLK
+    use: I2S audio bit clock
+    source: Pip-Boy audio P5
+    connects: U7 MAX98357A BCLK via R30 22 Ohm and U8 Si4735 DCLK via R107 22 Ohm
+    status: used
+  - pin: 132
+    name: CSI_DATA4
+    function: CSI_DATA4 / SAI1_TX_SYNC (ALT6)
+    net: I2S_LRCLK
+    use: I2S audio frame sync
+    source: Pip-Boy audio P5
+    connects: U7 MAX98357A LRCLK via R31 22 Ohm and U8 Si4735 DFS via R106 22 Ohm
+    status: used
+  - pin: 133
+    name: CSI_DATA3
+    function: CSI_DATA3 / GPIO4_IO24 (ALT5)
+    net: HOLO_MOT_IN1
+    use: Holotape reel motor IN1 (forward/PWM)
+    source: Pip-Boy holotape
+    connects: J7 18-pin FFC pin 16 -> pipboy-holotape U3 DRV8837 IN1
+    status: used
+  - pin: 134
+    name: CSI_DATA2
+    function: CSI_DATA2 / GPIO4_IO23 (ALT5)
+    net: FM_RST_N
+    use: FM tuner active-low reset
+    source: Pip-Boy FM radio
+    connects: U8 Si4735-D60-GU ~RST, R108 10 kOhm pull-down
+    status: used
+  - pin: 135
+    name: CSI_DATA1
+    function: CSI_DATA1 / GPIO4_IO22 (ALT5)
+    net: FM_INT_N
+    use: FM tuner STC/RDS interrupt
+    source: Pip-Boy FM radio
+    connects: U8 Si4735-D60-GU GPO2/INT, R109 100 kOhm pull-down
+    status: used
+  - pin: 136
+    name: CSI_DATA0
+    function: CSI_DATA0 / GPIO4_IO21 (ALT5)
+    net: HOLO_MOT_IN2
+    use: Holotape reel motor IN2 (reverse/PWM)
+    source: Pip-Boy holotape
+    connects: J7 18-pin FFC pin 17 -> pipboy-holotape U3 DRV8837 IN2
+    status: used
+  - pin: 137
+    name: CSI_VSYNC
+    function: CSI_VSYNC / PWM7_OUT (ALT4)
+    net: FLASH_PWM
+    use: External wrist flashlight PWM
+    source: Pip-Boy flashlight
+    connects: Q8 AO3400A gate via R110 100 Ohm, R111 100 kOhm pull-down to J15 LED
+    status: used
+  - pin: 138
+    name: CSI_HSYNC
+    function: CSI_HSYNC / GPIO4_IO20 (ALT5)
+    net: HOLO_LED
+    use: Holotape optical read-head LED
+    source: Pip-Boy holotape
+    connects: J7 18-pin FFC pin 18 -> pipboy-holotape D1 optical LED via R6 330 Ohm
+    status: used
+  - pin: 139
+    name: CSI_PIXCLK
+    function: CSI_PIXCLK
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free
+  - pin: 140
+    name: CSI_MCLK
+    function: CSI_MCLK
+    net: NC
+    use: unused
+    source: none
+    connects: Not connected
+    status: free

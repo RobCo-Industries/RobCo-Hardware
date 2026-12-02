@@ -1,0 +1,91 @@
+#VRML V2.0 utf8
+Transform {
+  translation 0.00000 0.19685 0.35433
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.120 0.120 0.130
+          specularColor 0.200 0.200 0.200
+          shininess 0.20
+        }
+      }
+      geometry Box { size 10.86614 11.18110 0.70866 }
+    }
+  ]
+}
+Transform {
+  translation 0.00000 0.07874 0.92520
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.720 0.740 0.770
+          specularColor 0.900 0.900 0.920
+          shininess 0.65
+        }
+      }
+      geometry Box { size 11.10236 11.33858 0.43307 }
+    }
+  ]
+}
+Transform {
+  translation 0.00000 -5.55118 0.57087
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.040 0.040 0.050
+          specularColor 0.100 0.100 0.100
+          shininess 0.10
+        }
+      }
+      geometry Box { size 9.60630 0.19685 0.78740 }
+    }
+  ]
+}
+Transform {
+  translation -5.59055 -1.57480 0.43307
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.720 0.740 0.770
+          specularColor 0.900 0.900 0.920
+          shininess 0.65
+        }
+      }
+      geometry Box { size 0.23622 3.14961 0.86614 }
+    }
+  ]
+}
+Transform {
+  translation 5.59055 -1.57480 0.43307
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.720 0.740 0.770
+          specularColor 0.900 0.900 0.920
+          shininess 0.65
+        }
+      }
+      geometry Box { size 0.23622 3.14961 0.86614 }
+    }
+  ]
+}
+Transform {
+  translation 0.00000 5.70866 0.19685
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.120 0.120 0.130
+          specularColor 0.200 0.200 0.200
+          shininess 0.20
+        }
+      }
+      geometry Box { size 8.66142 0.47244 0.39370 }
+    }
+  ]
+}

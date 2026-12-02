@@ -71,7 +71,7 @@ def test_pam8302a_module_pins_are_named_and_shown():
 
 
 def test_own_power_symbols_name_their_rail():
-    for name in ("V_PROT", "V_SW", "+V_S"):
+    for name in ("V_PROT", "V_SW", "+V_S", "VBUS_5V", "VSYS", "VBAT", "VDD_BAT", "SD_3V3"):
         sym = _sym(name)
         props = {p[1]: p[2] for p in sexp.children(sym, "property")}
         assert props["Value"] == name
@@ -108,3 +108,32 @@ def test_sd_card_socket_pins_match_the_hirose_footprint_pads():
     props = {p[1]: p[2] for p in sexp.children(sym, "property")}
     assert props["Footprint"] == "Connector_Card:SD_Hirose_DM1AA_SF_PEJ82"
     assert "to check against the data sheet" in props["Description"]
+
+
+def test_myc_y6ulx_v2_has_all_140_pads_across_four_units():
+    sym = _sym("MYC-Y6ULX-V2")
+    units = sexp.children(sym, "symbol")
+    assert len(units) == 4
+    pins = _pins(sym)
+    assert set(pins.keys()) == {str(n) for n in range(1, 141)}
+    assert pins["1"] == "ONOFF"
+    assert pins["3"] == "PMIC_ON_REQ"
+    assert pins["37"] == "VDD_3V3" and pins["38"] == "VDD_3V3"
+    assert pins["39"] == "VDD_BAT"
+    assert pins["51"] == "UART1_TXD" and pins["52"] == "UART1_RXD"
+    assert pins["87"] == "LCD_DATA0" and pins["118"] == "LCD_PCLK"
+    assert pins["122"] == "SD1_DATA3" and pins["127"] == "SD1_CLK"
+    assert pins["129"] == "CSI_DATA7" and pins["131"] == "CSI_DATA5" and pins["132"] == "CSI_DATA4"
+    props = {p[1]: p[2] for p in sexp.children(sym, "property")}
+    assert props["Footprint"] == "RobCo:MYC-Y6ULX-V2_37x39mm_P1.0mm"
+    assert props["Status"].startswith("Proposal, pinout to verify")
+
+
+def test_max98357a_thermal_pad_is_passive():
+    sym = _sym("MAX98357A")
+    pins = _pins(sym)
+    assert pins["1"] == "DIN" and pins["4"] == "~{SD_MODE}" and pins["17"] == "PAD"
+    for unit in sexp.children(sym, "symbol"):
+        for pin in sexp.children(unit, "pin"):
+            if sexp.value(pin, "number") == "17":
+                assert str(pin[1]) == "passive"

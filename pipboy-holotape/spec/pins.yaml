@@ -1,0 +1,149 @@
+board: pipboy-holotape
+connector: J1
+header: generic
+ignore_sources: [Input example, Pip-Boy controls, Terminal knobs]
+pins:
+  - pin: 1
+    name: FFC_1
+    function: Switched SD_3V3 rail (parallel pin 1)
+    net: SD_3V3
+    use: Switched card power
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 2, U1/U2 pin 5, U3 ~SLEEP, R1-R5, R7, C1-C2
+    status: used
+  - pin: 2
+    name: FFC_2
+    function: Switched SD_3V3 rail (parallel pin 2)
+    net: SD_3V3
+    use: Switched card power
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 2, U1/U2 pin 5, U3 ~SLEEP, R1-R5, R7, C1-C2
+    status: used
+  - pin: 3
+    name: FFC_3
+    function: Ground shield (left of SD_CLK)
+    net: GND
+    use: Ground return
+    source: Pip-Boy holotape
+    connects: Ground plane, J2 pogo pins 1/6/8
+    status: used
+  - pin: 4
+    name: FFC_4
+    function: USDHC1 clock (22 Ohm damped on carrier)
+    net: SD_CLK
+    use: Holotape SD_CLK
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 7 (GND-flanked), U1 pin 1
+    status: used
+  - pin: 5
+    name: FFC_5
+    function: Ground shield (right of SD_CLK)
+    net: GND
+    use: Ground return
+    source: Pip-Boy holotape
+    connects: Ground plane, J2 pogo pins 1/6/8
+    status: used
+  - pin: 6
+    name: FFC_6
+    function: USDHC1 command
+    net: SD_CMD
+    use: Holotape SD_CMD
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 5, U1 pin 3, R1 (47k to SD_3V3)
+    status: used
+  - pin: 7
+    name: FFC_7
+    function: USDHC1 data bit 0
+    net: SD_DAT0
+    use: Holotape SD_DAT0
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 9, U1 pin 4, R2 (47k to SD_3V3)
+    status: used
+  - pin: 8
+    name: FFC_8
+    function: USDHC1 data bit 1
+    net: SD_DAT1
+    use: Holotape SD_DAT1
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 10, U1 pin 6, R3 (47k to SD_3V3)
+    status: used
+  - pin: 9
+    name: FFC_9
+    function: Ground return
+    net: GND
+    use: Ground return
+    source: Pip-Boy holotape
+    connects: Ground plane, J2 pogo pins 1/6/8
+    status: used
+  - pin: 10
+    name: FFC_10
+    function: USDHC1 data bit 2
+    net: SD_DAT2
+    use: Holotape SD_DAT2
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 3, U2 pin 1, R4 (47k to SD_3V3)
+    status: used
+  - pin: 11
+    name: FFC_11
+    function: USDHC1 data bit 3
+    net: SD_DAT3
+    use: Holotape SD_DAT3
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 4, U2 pin 3, R5 (47k to SD_3V3)
+    status: used
+  - pin: 12
+    name: FFC_12
+    function: Card detect switch (active low to GND)
+    net: HOLO_CD
+    use: Holotape card detect
+    source: Pip-Boy holotape
+    connects: SW1 door switch -> HOLO_CD_RET -> J2 pogo pin 11 (cartridge microSD DET -> GND)
+    status: used
+  - pin: 13
+    name: FFC_13
+    function: Write protect switch (to GND)
+    net: HOLO_WP
+    use: Holotape write protect
+    source: Pip-Boy holotape
+    connects: J2 pogo pin 12 (cartridge SW1 write-protect switch -> GND when unlocked)
+    status: used
+  - pin: 14
+    name: FFC_14
+    function: Ground shield (isolates SD bus from motor VSYS)
+    net: GND
+    use: Ground return
+    source: Pip-Boy holotape
+    connects: Ground plane, U3 GND
+    status: used
+  - pin: 15
+    name: FFC_15
+    function: Motor power rail VSYS (3.4 V to 4.4 V, LiPo or USB power path)
+    net: VSYS
+    use: Reel motor power
+    source: Pip-Boy holotape
+    connects: U3 DRV8837 VM/VCC, C3 10u, C4 100n
+    status: used
+  - pin: 16
+    name: FFC_16
+    function: Reel motor H-bridge IN1 (forward / PWM)
+    net: HOLO_MOT_IN1
+    use: Holotape reel motor IN1
+    source: Pip-Boy holotape
+    connects: U3 DRV8837 IN1 (pin 6)
+    status: used
+  - pin: 17
+    name: FFC_17
+    function: Reel motor H-bridge IN2 (reverse / PWM)
+    net: HOLO_MOT_IN2
+    use: Holotape reel motor IN2
+    source: Pip-Boy holotape
+    connects: U3 DRV8837 IN2 (pin 5)
+    status: used
+  - pin: 18
+    name: FFC_18
+    function: Optical read-head LED drive (3.3 V GPIO)
+    net: HOLO_LED
+    use: Holotape optical LED
+    source: Pip-Boy holotape
+    connects: R6 330 Ohm -> D1 0603 optical-head LED -> GND
+    status: used
