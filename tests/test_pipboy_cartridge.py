@@ -1,9 +1,9 @@
 """Netlist & physical mating-alignment checks for pipboy-cartridge.
 
-Verifies the passive 38 x 28 mm microSD-to-ENIG-gold-pad holotape cartridge:
+Verifies the passive 44 x 35.5 mm T-shaped microSD-to-ENIG-gold-pad holotape cartridge:
   - 12-pin gold pad strip J1 matches pipboy-holotape J2 pogo header 1-to-1
   - MicroSD socket J2 (Hirose DM3AT) wires 4-bit SDIO + DET_A/DET_B card detect
-  - Cassette write-protect slide switch SW1 toggles HOLO_WP to GND
+  - Bottom-tongue write-protect lever detector switch SW1 toggles HOLO_WP to GND
   - Zero active ICs and zero unswitched power rails
   - Physical pad coordinates in pipboy-cartridge.kicad_pcb (bottom) match
     pipboy-holotape.kicad_pcb (top) Pin 1..12 without mirroring inversion
@@ -95,8 +95,9 @@ def test_microsd_and_gold_pad_wiring():
     assert short(net_of("J2", "10")) == "HOLO_CD_RET"
     assert short(net_of("J2", "SH")) == "GND"
 
-    # Local decoupling + write-protect slide switch
+    # Local decoupling + write-protect lever detector switch
     assert short(net_of("C1", "1")) == "SD_3V3" and short(net_of("C1", "2")) == "GND"
+    assert nl().components["SW1"].value == "SPVT110101"
     assert short(net_of("SW1", "2")) == "HOLO_WP" and short(net_of("SW1", "1")) == "GND"
 
     # Passive cartridge: no active ICs and no unswitched rails

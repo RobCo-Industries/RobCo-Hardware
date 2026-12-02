@@ -1,11 +1,13 @@
-"""Schematic of the Pip-Boy passive holotape cartridge board, 38 x 28 mm, ENIG gold.
+"""Schematic of the Pip-Boy passive holotape cartridge board, 44 x 35.5 mm T-shaped, ENIG gold.
 
-The board mounts inside each 3D-printed holotape shell. It connects a
-removable microSD card to 12 ENIG gold-plated pogo target pads behind the
-holotape's sliding shutter. The pads mate face to face with pipboy-holotape J2.
-  - J1: 12-pin 2.00 mm ENIG gold target pad strip, bottom face, behind the shutter
+The T-shaped board mounts inside each 3D-printed Holotape Mk 1 shell
+(44 x 21 mm upper body in the lead-shielding bay plus a 16 x 14.5 mm lower
+tongue between the reels). It connects a removable microSD card to 12 ENIG
+gold-plated pogo target pads that mate face to face with pipboy-holotape J2.
+  - J1: 12-pin 2.00 mm ENIG gold target pad strip, bottom face
   - J2: push-push microSD socket with card-detect switch, Hirose DM3AT-SF-PEJM5
-  - SW1: write-protect slide switch, C&K PCM12
+  - SW1: Alps SPVT110101 horizontal 2-way lever SMD detector switch on the
+    bottom tongue, tripped by the shell's springless full-travel optical slider
   - C1: 100 nF SD_3V3 decoupling at J2 VDD, against the pogo contact inductance
   - H1, H2: 2x M2.0 grounded mounting and alignment holes in the holotape shell
 
@@ -32,7 +34,7 @@ PROJECT = "pipboy-cartridge"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 GOLD_PADS12 = "RobCo:Holotape_GoldPads_1x12_P2.00mm"
 MICROSD = "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5"
-WP_SW = "Button_Switch_SMD:SW_SPDT_PCM12"
+WP_SW = "RobCo:SW_Detector_Alps_SPVT110101"
 M2_HOLE = "MountingHole:MountingHole_2.2mm_M2_Pad_Via"
 
 POWER_LIBS = {
@@ -54,7 +56,7 @@ def sideways(s: Schematic, part: Placed, pin: str, net: str, stub: float = g(4))
 def build() -> Schematic:
     s = Schematic(
         PROJECT,
-        title="Pip-Boy Holotape Cartridge (38 x 28 mm, microSD to ENIG Gold Pads)",
+        title="Pip-Boy Holotape Cartridge (44 x 35.5 mm T-shaped, microSD to ENIG Gold Pads)",
         date="2026-12-02",
         rev="0.1",
         paper="A4",
@@ -132,18 +134,17 @@ def build() -> Schematic:
            "The carrier then keeps SD_3V3 off, even with the door closed.", (g(112), g(106)))
 
     # Frame 3: write-protect switch and M2 alignment holes
-    s.frame("Write-protect switch and M2 alignment holes", (g(12), g(122)), (g(218), g(158)))
+    s.frame("Write-protect detector switch and M2 alignment holes", (g(12), g(122)), (g(218), g(158)))
     sw1 = s.symbol(
-        "Switch:SW_SPDT", "SW1", "Write Protect", (g(56), g(140)),
+        "Switch:SW_Push", "SW1", "SPVT110101", (g(56), g(140)),
         footprint=WP_SW, ref_at=(g(0), g(-6)), value_at=(g(0), g(6)),
-        description="Slide switch (C&K PCM12). Closed to GND: writable. "
-                    "Open: write-protected, the holotape is read-only.",
+        description="Alps SPVT110101 horizontal 2-way lever SMD detector switch, SPST-NO. "
+                    "Tripped by the full-travel bottom slider. Closed to GND: writable. Open: read-only.",
     )
     s.label(sw1, "2", "HOLO_WP", stub=g(6))
     sideways(s, sw1, "1", "GND", stub=g(4))
-    s.no_connect(sw1, "3")
-    s.text("SW1 closed (pin 2->1): UNLOCKED (writable)\n"
-           "SW1 open   (pin 2->3): WRITE PROTECTED", (g(78), g(138)))
+    s.text("SW1 tripped (pin 2->1 to GND): UNLOCKED (writable)\n"
+           "SW1 open    (lever free):      WRITE PROTECTED", (g(78), g(138)))
 
     for idx, ref in enumerate(("H1", "H2")):
         mh = s.symbol(

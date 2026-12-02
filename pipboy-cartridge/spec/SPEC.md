@@ -4,13 +4,13 @@
 
 > **This is a proposal.** Nobody has built, measured or tested this board.
 
-`pipboy-cartridge` is a passive `38 x 28 mm` adapter board. It mounts inside each 3D-printed holotape shell. It connects a removable microSD card in `J2`, a Hirose `DM3AT-SF-PEJM5` push-push socket, to 12 ENIG gold-plated target pads at `2.00 mm` pitch. The pads, `J1`, sit on the bottom face behind the holotape's sliding shutter. When the hinged deck door closes, they mate face to face with the vertical pogo-pin header `J2` of `pipboy-holotape`.
+`pipboy-cartridge` is a passive `44 x 35.5 mm` T-shaped adapter board sized to the `65 x 45.7 x 9.5 mm` Holotape Mk 1 shell. Its `44 x 21 mm` upper body fits inside the hollow lead-shielding cavity (`5.4 mm` clear internal height), leaving room for both reels. Its `16 x 14.5 mm` lower tongue drops between the reels to the bottom optical slider channel. The board connects a removable microSD card in `J2`, a Hirose `DM3AT-SF-PEJM5` push-push socket opening at the top slot, to 12 ENIG gold-plated target pads (`J1`) at `2.00 mm` pitch on the bottom face. When the hinged deck door closes, the pads mate face to face through a shell cutout with the vertical pogo-pin header `J2` of `pipboy-holotape`.
 
 ## 2. What the board does
 
-- No active parts and no standby current. The board holds only the microSD socket `J2`, the write-protect slide switch `SW1`, the `100 nF` decoupling capacitor `C1` and the bare ENIG pads `J1`.
+- No active parts and no standby current. The board holds only the microSD socket `J2`, the write-protect detector switch `SW1`, the `100 nF` decoupling capacitor `C1` and the bare ENIG pads `J1`.
 - Empty-cartridge detect. `J1` pin 11 (`HOLO_CD_RET`) runs through the socket's card-detect switch, `DET_A` to `DET_B`, to `GND`. This switch is in series with the door switch `SW1` on `pipboy-holotape`. `HOLO_CD` pulls low only when the door is latched and a microSD card is in the holotape.
-- Write-protect switch (`SW1`). A C&K `PCM12` slide switch connects `HOLO_WP` (`J1` pin 12) to `GND` when writable. Left open, the card is write-protected.
+- Write-protect detector switch (`SW1`). An Alps `SPVT110101` horizontal 2-way lever SMD detector switch sits at the bottom edge of the tongue. The shell's ribbed bottom optical door slides across its full travel without its return spring, and its inner tab gently deflects the switch lever in one position. Tripped, `SW1` closes `HOLO_WP` (`J1` pin 12) to `GND` for writable mode. Free, the line stays open and the card is write-protected.
 - ENIG finish. Order the boards with ENIG, electroless nickel immersion gold, for low contact resistance and wear under the pogo pins. The target pads, `1.45 x 3.20 mm` at `2.00 mm` pitch, have no solder paste, so they stay flat.
 - Face-to-face mating. `J1` is on the bottom face (`B.Cu`, `rot=0`). With `pipboy-cartridge` held top up above `pipboy-holotape`, also top up, pin 1 lands on pin 1 and pin 12 on pin 12. `test_physical_mating_pin_order_not_mirrored` checks it.
 

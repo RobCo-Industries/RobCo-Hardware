@@ -5,7 +5,7 @@
 	(uuid "81ae00f6-69ed-5a0e-b98e-7a4763a895ac")
 	(paper "A4")
 	(title_block
-		(title "Pip-Boy Holotape Cartridge (38 x 28 mm, microSD to ENIG Gold Pads)")
+		(title "Pip-Boy Holotape Cartridge (44 x 35.5 mm T-shaped, microSD to ENIG Gold Pads)")
 		(date "2026-12-02")
 		(rev "0.1")
 		(company "RobCo-Industries")
@@ -1288,9 +1288,12 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Switch:SW_SPDT"
+		(symbol "Switch:SW_Push"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
-				(offset 0)
+				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -1299,17 +1302,18 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "SW"
-				(at 0 5.08 0)
+				(at 1.27 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Value" "SW_SPDT"
-				(at 0 -5.08 0)
+			(property "Value" "SW_Push"
+				(at 0 -1.524 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -1319,7 +1323,7 @@
 				)
 			)
 			(property "Footprint" ""
-				(at 0 0 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1330,7 +1334,7 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 -7.62 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1340,7 +1344,7 @@
 					)
 				)
 			)
-			(property "Description" "Switch, single pole double throw"
+			(property "Description" "Push button switch, generic, two pins"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1351,7 +1355,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "switch single-pole double-throw spdt ON-ON"
+			(property "ki_keywords" "switch normally-open pushbutton push-button"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1362,10 +1366,10 @@
 					)
 				)
 			)
-			(symbol "SW_SPDT_0_1"
+			(symbol "SW_Push_0_1"
 				(circle
 					(center -2.032 0)
-					(radius 0.4572)
+					(radius 0.508)
 					(stroke
 						(width 0)
 						(type default)
@@ -1376,7 +1380,7 @@
 				)
 				(polyline
 					(pts
-						(xy -1.651 0.254) (xy 1.651 2.286)
+						(xy 0 1.27) (xy 0 3.048)
 					)
 					(stroke
 						(width 0)
@@ -1387,8 +1391,8 @@
 					)
 				)
 				(circle
-					(center 2.032 2.54)
-					(radius 0.4572)
+					(center 2.032 0)
+					(radius 0.508)
 					(stroke
 						(width 0)
 						(type default)
@@ -1397,34 +1401,22 @@
 						(type none)
 					)
 				)
-				(circle
-					(center 2.032 -2.54)
-					(radius 0.4572)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
 					(stroke
 						(width 0)
 						(type default)
 					)
 					(fill
 						(type none)
-					)
-				)
-			)
-			(symbol "SW_SPDT_1_1"
-				(rectangle
-					(start -3.175 3.81)
-					(end 3.175 -3.81)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
 					)
 				)
 				(pin passive line
-					(at 5.08 2.54 180)
+					(at -5.08 0 0)
 					(length 2.54)
-					(name "A"
+					(name "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1440,9 +1432,9 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at 5.08 0 180)
 					(length 2.54)
-					(name "B"
+					(name "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1450,24 +1442,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2226,9 +2200,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "7bb82db0-faf5-52d9-acb5-ab2688747de9")
+		(uuid "6e2d1ccf-d067-539b-91ff-67a0442fb615")
 	)
-	(text "Write-protect switch and M2 alignment holes"
+	(text "Write-protect detector switch and M2 alignment holes"
 		(exclude_from_sim no)
 		(at 16.51 154.305 0)
 		(effects
@@ -2239,11 +2213,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7a4734db-4a6d-5030-8226-f02b35793a7e")
+		(uuid "16fa14fb-f047-5e78-a485-c5ffe7f163fd")
 	)
 	(wire
 		(pts
-			(xy 66.04 177.8) (xy 58.42 177.8)
+			(xy 76.2 177.8) (xy 83.82 177.8)
 		)
 		(stroke
 			(width 0)
@@ -2252,19 +2226,19 @@
 		(uuid "6231df27-d84f-5f59-9303-ca7dd85082d4")
 	)
 	(label "HOLO_WP"
-		(at 58.42 177.8 180)
+		(at 83.82 177.8 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "ba950221-a938-5e20-ba17-52b2d28dbc7b")
 	)
 	(wire
 		(pts
-			(xy 76.2 175.26) (xy 81.28 175.26)
+			(xy 66.04 177.8) (xy 60.96 177.8)
 		)
 		(stroke
 			(width 0)
@@ -2272,11 +2246,7 @@
 		)
 		(uuid "1db7e229-0aaf-561a-96fa-288cd3315b10")
 	)
-	(no_connect
-		(at 76.2 180.34)
-		(uuid "b4f5d649-a312-5c3c-a058-447df38c0be8")
-	)
-	(text "SW1 closed (pin 2->1): UNLOCKED (writable)\nSW1 open   (pin 2->3): WRITE PROTECTED"
+	(text "SW1 tripped (pin 2->1 to GND): UNLOCKED (writable)\nSW1 open    (lever free):      WRITE PROTECTED"
 		(exclude_from_sim no)
 		(at 99.06 175.26 0)
 		(effects
@@ -2285,7 +2255,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e7fedaad-1825-5bef-b580-0a27b53a3823")
+		(uuid "cc4875d3-28c3-53bc-a4ad-75cd506132a5")
 	)
 	(wire
 		(pts
@@ -3702,7 +3672,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Switch:SW_SPDT")
+		(lib_id "Switch:SW_Push")
 		(at 71.12 177.8 0)
 		(unit 1)
 		(body_style 1)
@@ -3723,7 +3693,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Write Protect"
+		(property "Value" "SPVT110101"
 			(at 71.12 185.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3734,7 +3704,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPDT_PCM12"
+		(property "Footprint" "RobCo:SW_Detector_Alps_SPVT110101"
 			(at 71.12 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -3756,7 +3726,7 @@
 				)
 			)
 		)
-		(property "Description" "Slide switch (C&K PCM12). Closed to GND: writable. Open: write-protected, the holotape is read-only."
+		(property "Description" "Alps SPVT110101 horizontal 2-way lever SMD detector switch, SPST-NO. Tripped by the full-travel bottom slider. Closed to GND: writable. Open: read-only."
 			(at 71.12 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -3773,9 +3743,6 @@
 		(pin "2"
 			(uuid "e2d2fa57-e8c4-5706-8bfa-bab7040e4617")
 		)
-		(pin "3"
-			(uuid "7cd9ed61-c7aa-52bf-ad06-9d299440c9d5")
-		)
 		(instances
 			(project "pipboy-cartridge"
 				(path "/81ae00f6-69ed-5a0e-b98e-7a4763a895ac"
@@ -3787,7 +3754,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 81.28 175.26 270)
+		(at 60.96 177.8 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3797,7 +3764,7 @@
 		(dnp no)
 		(uuid "d20c3c7d-be00-5365-9bb3-d757673a4332")
 		(property "Reference" "#PWR13"
-			(at 81.28 175.26 90)
+			(at 60.96 177.8 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3809,7 +3776,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 85.09 174.66 90)
+			(at 52.07 177.8 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3820,7 +3787,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 175.26 0)
+			(at 60.96 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3831,7 +3798,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 175.26 0)
+			(at 60.96 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3842,7 +3809,7 @@
 			)
 		)
 		(property "Description" "Power symbol for the GND rail"
-			(at 81.28 175.26 0)
+			(at 60.96 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
