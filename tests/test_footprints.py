@@ -67,6 +67,12 @@ def test_10mm_fuse_names_both_parts():
     assert "RXEF110" in descr and "MF-R090" in descr
 
 
+def test_myc_y6ulx_v2_footprint_has_all_140_pads():
+    pads = _pads("MYC-Y6ULX-V2_37x39mm_P1.0mm")
+    assert len(pads) == 140
+    assert set(pads) == {str(n) for n in range(1, 141)}
+
+
 @pytest.mark.parametrize("fpid", [n for n in _named() if not n.startswith("RobCo:")])
 def test_stock_footprint_exists(fpid):
     root = _stock()

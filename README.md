@@ -12,6 +12,9 @@ This repository holds the board designs for the RobCo suite. Three boards are pl
 | `toy2/` | Hierarchy test: an expander, a clock and eight LED channels on two sheets | Test bed. Schematic only. |
 | `terminal-controller/` | Terminal controller HAT | Schematic drawn, ERC clean. The parts do not fit the HAT yet. See its [README](terminal-controller/README.md). |
 | `pipboy-hat/` | Pip-Boy HAT: display, headers for the seven Pip-Boy controls with a port expander, speaker, clock and holotape slot for a Pi Zero | Schematic drawn, ERC clean. Holotape slot and controls in the spec and schematic. Board not started. See its [README](pipboy-hat/README.md). |
+| `pipboy-carrier/` | Gen-2 Pip-Boy carrier, `120 x 52 mm`, for the MYIR MYC-Y6ULX-V2 (i.MX 6ULL) SOM: 1S LiPo, USB-C and SNVS off, 40-pin RGB565 display with PWM backlight, I2S class-D speaker amp, Si4735 I2S FM/AM/SW tuner with u.FL antenna, PWM wrist flashlight driver, 18-pin FFC link to the motorized holotape deck on USDHC1, and the seven controls on SOM GPIOs | Schematic drawn, ERC clean, netlist checked. PCB placed and rendered in 3D, not routed. See its [README](pipboy-carrier/README.md). |
+| `pipboy-holotape/` | Motorized holotape deck, `50 x 44 mm`, behind a hinged door: 12-pin `2.00 mm` vertical pogo-pin header `J2`, series door switch `SW1`, `DRV8837` reel motor driver, read-head LED, SD bus ESD and 47 kOhm pull-ups. An 18-pin 0.5 mm FFC links it 1-to-1 to `pipboy-carrier` `J7` | Schematic drawn, ERC clean, FFC link checked against the carrier's netlist. PCB placed and rendered in 3D, not routed. See its [README](pipboy-holotape/README.md). |
+| `pipboy-cartridge/` | Passive holotape cartridge board, `38 x 28 mm`, ENIG gold: push-push microSD `DM3AT` socket with card detect, write-protect slide switch `SW1`, and 12 gold target pads on the bottom face that mate 1-to-1 with `pipboy-holotape` `J2` | Schematic drawn, ERC clean, netlist and pad positions checked against the deck. PCB placed and rendered in 3D, not routed. See its [README](pipboy-cartridge/README.md). |
 | `terminal-keyboard/` | Terminal keyboard: 65 keys on a matrix, read by a keypad scanner module on I2C | Spec and key map only. No schematic yet. |
 
 The terminal controller spec is in [terminal-controller/spec/SPEC.md](terminal-controller/spec/SPEC.md), with its bring-up checklist in [BRINGUP.md](terminal-controller/spec/BRINGUP.md) and its header map in [pins.yaml](terminal-controller/spec/pins.yaml). The Pip-Boy HAT spec is in [pipboy-hat/spec/SPEC.md](pipboy-hat/spec/SPEC.md), with [BRINGUP.md](pipboy-hat/spec/BRINGUP.md) and [pins.yaml](pipboy-hat/spec/pins.yaml). The terminal keyboard spec is in [terminal-keyboard/spec/SPEC.md](terminal-keyboard/spec/SPEC.md), with [BRINGUP.md](terminal-keyboard/spec/BRINGUP.md), its connector map in [pins.yaml](terminal-keyboard/spec/pins.yaml) and its key map in [keys.yaml](terminal-keyboard/spec/keys.yaml).
@@ -77,6 +80,10 @@ terminal-controller/
   gen/     circuit.py and one module per sheet in sheets/
   kicad/   generated KiCad files, committed
 pipboy-hat/
+  spec/    SPEC.md, BRINGUP.md, pins.yaml
+  gen/     circuit.py and one module per sheet in sheets/
+  kicad/   generated KiCad files, committed
+pipboy-carrier/
   spec/    SPEC.md, BRINGUP.md, pins.yaml
   gen/     circuit.py and one module per sheet in sheets/
   kicad/   generated KiCad files, committed

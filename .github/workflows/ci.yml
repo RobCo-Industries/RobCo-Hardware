@@ -113,6 +113,12 @@ jobs:
         run: tools/build.sh check terminal-controller
       - name: Pip-Boy HAT checks
         run: tools/build.sh check pipboy-hat
+      - name: Pip-Boy carrier checks
+        run: tools/build.sh check pipboy-carrier
+      - name: Pip-Boy holotape deck checks
+        run: tools/build.sh check pipboy-holotape
+      - name: Pip-Boy holotape cartridge checks
+        run: tools/build.sh check pipboy-cartridge
       - name: Terminal keyboard checks
         run: tools/build.sh check terminal-keyboard
       - name: Schematic PDF, SVG, netlist and BOM
@@ -122,6 +128,9 @@ jobs:
           tools/build.sh docs toy2
           tools/build.sh docs terminal-controller
           tools/build.sh docs pipboy-hat
+          tools/build.sh docs pipboy-carrier
+          tools/build.sh docs pipboy-holotape
+          tools/build.sh docs pipboy-cartridge
       - name: Gerbers and drill
         if: always()
         run: tools/build.sh fab toy
@@ -152,6 +161,21 @@ jobs:
             build/pipboy-hat/*.net
             build/pipboy-hat/*.rpt
             build/pipboy-hat/svg/
+            build/pipboy-carrier/*.pdf
+            build/pipboy-carrier/*.csv
+            build/pipboy-carrier/*.net
+            build/pipboy-carrier/*.rpt
+            build/pipboy-carrier/svg/
+            build/pipboy-holotape/*.pdf
+            build/pipboy-holotape/*.csv
+            build/pipboy-holotape/*.net
+            build/pipboy-holotape/*.rpt
+            build/pipboy-holotape/svg/
+            build/pipboy-cartridge/*.pdf
+            build/pipboy-cartridge/*.csv
+            build/pipboy-cartridge/*.net
+            build/pipboy-cartridge/*.rpt
+            build/pipboy-cartridge/svg/
           if-no-files-found: warn
 
   render:
@@ -185,11 +209,13 @@ jobs:
       - name: Renders
         run: |
           mkdir -p "$HOME" "$KICAD_CONFIG_HOME"
-          if ! tools/build.sh render toy; then
-            echo "::error::kicad-cli pcb render failed. It may need a display or GL libraries in the image. Log follows."
-            cat build/toy/kicad-cli.log || true
-            exit 1
-          fi
+          for b in toy pipboy-carrier pipboy-holotape pipboy-cartridge; do
+            if ! tools/build.sh render "$b"; then
+              echo "::error::kicad-cli pcb render failed for $b. It may need a display or GL libraries in the image. Log follows."
+              cat "build/$b/kicad-cli.log" || true
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -197,4 +223,10 @@ jobs:
           path: |
             build/toy/render/
             build/toy/kicad-cli.log
+            build/pipboy-carrier/render/
+            build/pipboy-carrier/kicad-cli.log
+            build/pipboy-holotape/render/
+            build/pipboy-holotape/kicad-cli.log
+            build/pipboy-cartridge/render/
+            build/pipboy-cartridge/kicad-cli.log
           if-no-files-found: warn

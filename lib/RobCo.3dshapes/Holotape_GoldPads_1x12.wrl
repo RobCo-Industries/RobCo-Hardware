@@ -1,0 +1,134 @@
+#VRML V2.0 utf8
+# 1x12 2.00 mm ENIG gold-plated pogo target pads (1 unit = 2.54 mm)
+Transform {
+  translation -4.3307 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation -3.5433 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation -2.7559 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation -1.9685 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation -1.1811 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation -0.3937 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 0.3937 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 1.1811 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 1.9685 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 2.7559 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 3.5433 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
+Transform {
+  translation 4.3307 0 0.0118
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.90 0.74 0.20 specularColor 1.0 0.90 0.48 shininess 0.88 }
+      }
+      geometry Box { size 0.5709 1.2598 0.0236 }
+    }
+  ]
+}
