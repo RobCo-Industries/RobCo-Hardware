@@ -356,7 +356,7 @@ No part of the RobCo software suite (`RobCo-Core`, `Pip-OS` or `Deitrix`) runs o
 
 - Boot and startup: a new start path and NXP boot ROM image header (IVT and DCD) for eMMC or USB SDP, replacing the Pi firmware handoff.
 - Core `RobCo-Core` drivers: `UART1` console, GIC interrupt controller, chip timers and watchdog, i.MX 6ULL pad mux and five GPIO banks, and `I2C1`.
-- Storage and display: 4-bit `USDHC1` for holotapes, `USDHC2` for eMMC, the eLCDIF parallel RGB565 controller, and PWM backlight dimming.
+- Storage and display: 4-bit `USDHC1` for holotapes with `HOLO_CD` covering both the cartridge card-detect and the series deck door switch, `USDHC2` for eMMC, the eLCDIF parallel RGB565 controller, and PWM backlight dimming.
 - Audio and clock: `SAI1` I2S output for `MAX98357A` and the on-chip SNVS clock.
 - `Pip-OS` integration: a second pin table without the `0x20` I2C expander, `ONOFF` and SNVS true off (P6), and charger status and battery voltage sensing.
 - New features needing new ABI rows: `Si4735` FM/AM/SW/RDS tuner over `I2C1` and `SAI1 RX`, the PWM wrist flashlight (`FLASH_PWM`), and the holotape reel motor (`DRV8837`) and read-head LED.
