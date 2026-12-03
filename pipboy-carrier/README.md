@@ -1,6 +1,6 @@
 # Pip-Boy carrier board (MYC-Y6ULX-V2)
 
-Status: proposal. Schematic drawn, ERC clean, netlist checked, `120 x 52 mm` PCB placed and rendered in 3D, not routed. Nobody has built, soldered or measured it.
+Status: proposal. Schematic drawn, ERC clean, netlist checked, `120 x 52 mm` PCB placed and rendered in 3D, not routed. Nobody has built, soldered or measured it. No part of the RobCo software suite runs on this module yet.
 
 This is the Gen-2 carrier board for the forearm Pip-Boy. It replaces the Raspberry Pi Zero and HAT stack of `pipboy-hat/` with one board. It hosts the MYIR MYC-Y6ULX-V2 System-on-Module: NXP i.MX 6ULL Cortex-A7, 37 x 39 mm, 140 castellated pads, eMMC variant.
 
@@ -12,7 +12,7 @@ This is the Gen-2 carrier board for the forearm Pip-Boy. It replaces the Raspber
 - Wrist flashlight driver. PWM on `PWM7_OUT` (`CSI_VSYNC`) drives an `AO3400A` low-side MOSFET (`Q8`) and an `18 Ohm` 1206 0.5 W ballast (`R113`) from `VSYS` to a 2-pin JST-PH LED header (`J15`). It draws `< 1 uA` in SNVS off.
 - Holotape deck and cartridges. The board is `120 x 52 mm`, for a narrow forearm. The SOM is rotated (`39 x 37 mm`), the 40-pin display FPC (`J2`) stands vertical, and an 18-pin 0.5 mm FFC link (`J7`) carries 4-bit `USDHC1`. A `TXS0108EPW` isolator with `Ioff` and a soft-start `SD_3V3` switch sit in front of the link. It goes to the [`pipboy-holotape`](../pipboy-holotape/README.md) deck, `50 x 44 mm`, a motorized pogo-pin deck behind a hinged door. The deck mates face to face with passive [`pipboy-cartridge`](../pipboy-cartridge/README.md) boards, `44 x 35.5 mm` T-shaped microSD adapters with ENIG gold pads.
 - All 7 controls on SOM GPIOs. The TCA9554 I2C expander is gone. The case headers stay the same (`J5`, `J8` to `J12`), so the cuff wiring still fits.
-- eMMC boot and USB OTG1 rescue (P2). Pip-OS boots from the SOM's eMMC. A 2-way boot DIP switch (`SW1`) selects the NXP Serial Downloader mode over the same USB-C port.
+- eMMC boot and USB OTG1 rescue (P2). Pip-OS will boot from the SOM's eMMC once it is ported to the i.MX 6ULL. A 2-way boot DIP switch (`SW1`) selects the NXP Serial Downloader mode over the same USB-C port.
 
 ## Documents
 
